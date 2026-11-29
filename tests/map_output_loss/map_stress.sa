@@ -1,0 +1,1822 @@
+@import "../../sci/sa_std/io/io.sai"
+@import "../../sci/sa_std/collections/hashmap.sa"
+@const OK = utf8:"OK\n"
+@const BAD = utf8:"BAD\n"
+
+@const K000 = utf8:"w00000"
+@const K001 = utf8:"w00001"
+@const K002 = utf8:"w00002"
+@const K003 = utf8:"w00003"
+@const K004 = utf8:"w00004"
+@const K005 = utf8:"w00005"
+@const K006 = utf8:"w00006"
+@const K007 = utf8:"w00007"
+@const K008 = utf8:"w00008"
+@const K009 = utf8:"w00009"
+@const K010 = utf8:"w00010"
+@const K011 = utf8:"w00011"
+@const K012 = utf8:"w00012"
+@const K013 = utf8:"w00013"
+@const K014 = utf8:"w00014"
+@const K015 = utf8:"w00015"
+@const K016 = utf8:"w00016"
+@const K017 = utf8:"w00017"
+@const K018 = utf8:"w00018"
+@const K019 = utf8:"w00019"
+@const K020 = utf8:"w00020"
+@const K021 = utf8:"w00021"
+@const K022 = utf8:"w00022"
+@const K023 = utf8:"w00023"
+@const K024 = utf8:"w00024"
+@const K025 = utf8:"w00025"
+@const K026 = utf8:"w00026"
+@const K027 = utf8:"w00027"
+@const K028 = utf8:"w00028"
+@const K029 = utf8:"w00029"
+@const K030 = utf8:"w00030"
+@const K031 = utf8:"w00031"
+@const K032 = utf8:"w00032"
+@const K033 = utf8:"w00033"
+@const K034 = utf8:"w00034"
+@const K035 = utf8:"w00035"
+@const K036 = utf8:"w00036"
+@const K037 = utf8:"w00037"
+@const K038 = utf8:"w00038"
+@const K039 = utf8:"w00039"
+@const K040 = utf8:"w00040"
+@const K041 = utf8:"w00041"
+@const K042 = utf8:"w00042"
+@const K043 = utf8:"w00043"
+@const K044 = utf8:"w00044"
+@const K045 = utf8:"w00045"
+@const K046 = utf8:"w00046"
+@const K047 = utf8:"w00047"
+@const K048 = utf8:"w00048"
+@const K049 = utf8:"w00049"
+@const K050 = utf8:"w00050"
+@const K051 = utf8:"w00051"
+@const K052 = utf8:"w00052"
+@const K053 = utf8:"w00053"
+@const K054 = utf8:"w00054"
+@const K055 = utf8:"w00055"
+@const K056 = utf8:"w00056"
+@const K057 = utf8:"w00057"
+@const K058 = utf8:"w00058"
+@const K059 = utf8:"w00059"
+@const K060 = utf8:"w00060"
+@const K061 = utf8:"w00061"
+@const K062 = utf8:"w00062"
+@const K063 = utf8:"w00063"
+@const K064 = utf8:"w00064"
+@const K065 = utf8:"w00065"
+@const K066 = utf8:"w00066"
+@const K067 = utf8:"w00067"
+@const K068 = utf8:"w00068"
+@const K069 = utf8:"w00069"
+@const K070 = utf8:"w00070"
+@const K071 = utf8:"w00071"
+@const K072 = utf8:"w00072"
+@const K073 = utf8:"w00073"
+@const K074 = utf8:"w00074"
+@const K075 = utf8:"w00075"
+@const K076 = utf8:"w00076"
+@const K077 = utf8:"w00077"
+@const K078 = utf8:"w00078"
+@const K079 = utf8:"w00079"
+@const K080 = utf8:"w00080"
+@const K081 = utf8:"w00081"
+@const K082 = utf8:"w00082"
+@const K083 = utf8:"w00083"
+@const K084 = utf8:"w00084"
+@const K085 = utf8:"w00085"
+@const K086 = utf8:"w00086"
+@const K087 = utf8:"w00087"
+@const K088 = utf8:"w00088"
+@const K089 = utf8:"w00089"
+@const K090 = utf8:"w00090"
+@const K091 = utf8:"w00091"
+@const K092 = utf8:"w00092"
+@const K093 = utf8:"w00093"
+@const K094 = utf8:"w00094"
+@const K095 = utf8:"w00095"
+@const K096 = utf8:"w00096"
+@const K097 = utf8:"w00097"
+@const K098 = utf8:"w00098"
+@const K099 = utf8:"w00099"
+@const K100 = utf8:"w00100"
+@const K101 = utf8:"w00101"
+@const K102 = utf8:"w00102"
+@const K103 = utf8:"w00103"
+@const K104 = utf8:"w00104"
+@const K105 = utf8:"w00105"
+@const K106 = utf8:"w00106"
+@const K107 = utf8:"w00107"
+@const K108 = utf8:"w00108"
+@const K109 = utf8:"w00109"
+@const K110 = utf8:"w00110"
+@const K111 = utf8:"w00111"
+@const K112 = utf8:"w00112"
+@const K113 = utf8:"w00113"
+@const K114 = utf8:"w00114"
+@const K115 = utf8:"w00115"
+@const K116 = utf8:"w00116"
+@const K117 = utf8:"w00117"
+@const K118 = utf8:"w00118"
+@const K119 = utf8:"w00119"
+@const K120 = utf8:"w00120"
+@const K121 = utf8:"w00121"
+@const K122 = utf8:"w00122"
+@const K123 = utf8:"w00123"
+@const K124 = utf8:"w00124"
+@const K125 = utf8:"w00125"
+@const K126 = utf8:"w00126"
+@const K127 = utf8:"w00127"
+@const K128 = utf8:"w00128"
+@const K129 = utf8:"w00129"
+@const K130 = utf8:"w00130"
+@const K131 = utf8:"w00131"
+@const K132 = utf8:"w00132"
+@const K133 = utf8:"w00133"
+@const K134 = utf8:"w00134"
+@const K135 = utf8:"w00135"
+@const K136 = utf8:"w00136"
+@const K137 = utf8:"w00137"
+@const K138 = utf8:"w00138"
+@const K139 = utf8:"w00139"
+@const K140 = utf8:"w00140"
+@const K141 = utf8:"w00141"
+@const K142 = utf8:"w00142"
+@const K143 = utf8:"w00143"
+@const K144 = utf8:"w00144"
+@const K145 = utf8:"w00145"
+@const K146 = utf8:"w00146"
+@const K147 = utf8:"w00147"
+@const K148 = utf8:"w00148"
+@const K149 = utf8:"w00149"
+@const K150 = utf8:"w00150"
+@const K151 = utf8:"w00151"
+@const K152 = utf8:"w00152"
+@const K153 = utf8:"w00153"
+@const K154 = utf8:"w00154"
+@const K155 = utf8:"w00155"
+@const K156 = utf8:"w00156"
+@const K157 = utf8:"w00157"
+@const K158 = utf8:"w00158"
+@const K159 = utf8:"w00159"
+@const K160 = utf8:"w00160"
+@const K161 = utf8:"w00161"
+@const K162 = utf8:"w00162"
+@const K163 = utf8:"w00163"
+@const K164 = utf8:"w00164"
+@const K165 = utf8:"w00165"
+@const K166 = utf8:"w00166"
+@const K167 = utf8:"w00167"
+@const K168 = utf8:"w00168"
+@const K169 = utf8:"w00169"
+@const K170 = utf8:"w00170"
+@const K171 = utf8:"w00171"
+@const K172 = utf8:"w00172"
+@const K173 = utf8:"w00173"
+@const K174 = utf8:"w00174"
+@const K175 = utf8:"w00175"
+@const K176 = utf8:"w00176"
+@const K177 = utf8:"w00177"
+@const K178 = utf8:"w00178"
+@const K179 = utf8:"w00179"
+@const K180 = utf8:"w00180"
+@const K181 = utf8:"w00181"
+@const K182 = utf8:"w00182"
+@const K183 = utf8:"w00183"
+@const K184 = utf8:"w00184"
+@const K185 = utf8:"w00185"
+@const K186 = utf8:"w00186"
+@const K187 = utf8:"w00187"
+@const K188 = utf8:"w00188"
+@const K189 = utf8:"w00189"
+@const K190 = utf8:"w00190"
+@const K191 = utf8:"w00191"
+@const K192 = utf8:"w00192"
+@const K193 = utf8:"w00193"
+@const K194 = utf8:"w00194"
+@const K195 = utf8:"w00195"
+@const K196 = utf8:"w00196"
+@const K197 = utf8:"w00197"
+@const K198 = utf8:"w00198"
+@const K199 = utf8:"w00199"
+
+@main() -> i32:
+L_ENTRY:
+    EXPAND MAP_NEW map
+    k000 = &K000
+    EXPAND MAP_PUT map, k000, k000
+    k001 = &K001
+    EXPAND MAP_PUT map, k001, k001
+    k002 = &K002
+    EXPAND MAP_PUT map, k002, k002
+    k003 = &K003
+    EXPAND MAP_PUT map, k003, k003
+    k004 = &K004
+    EXPAND MAP_PUT map, k004, k004
+    k005 = &K005
+    EXPAND MAP_PUT map, k005, k005
+    k006 = &K006
+    EXPAND MAP_PUT map, k006, k006
+    k007 = &K007
+    EXPAND MAP_PUT map, k007, k007
+    k008 = &K008
+    EXPAND MAP_PUT map, k008, k008
+    k009 = &K009
+    EXPAND MAP_PUT map, k009, k009
+    k010 = &K010
+    EXPAND MAP_PUT map, k010, k010
+    k011 = &K011
+    EXPAND MAP_PUT map, k011, k011
+    k012 = &K012
+    EXPAND MAP_PUT map, k012, k012
+    k013 = &K013
+    EXPAND MAP_PUT map, k013, k013
+    k014 = &K014
+    EXPAND MAP_PUT map, k014, k014
+    k015 = &K015
+    EXPAND MAP_PUT map, k015, k015
+    k016 = &K016
+    EXPAND MAP_PUT map, k016, k016
+    k017 = &K017
+    EXPAND MAP_PUT map, k017, k017
+    k018 = &K018
+    EXPAND MAP_PUT map, k018, k018
+    k019 = &K019
+    EXPAND MAP_PUT map, k019, k019
+    k020 = &K020
+    EXPAND MAP_PUT map, k020, k020
+    k021 = &K021
+    EXPAND MAP_PUT map, k021, k021
+    k022 = &K022
+    EXPAND MAP_PUT map, k022, k022
+    k023 = &K023
+    EXPAND MAP_PUT map, k023, k023
+    k024 = &K024
+    EXPAND MAP_PUT map, k024, k024
+    k025 = &K025
+    EXPAND MAP_PUT map, k025, k025
+    k026 = &K026
+    EXPAND MAP_PUT map, k026, k026
+    k027 = &K027
+    EXPAND MAP_PUT map, k027, k027
+    k028 = &K028
+    EXPAND MAP_PUT map, k028, k028
+    k029 = &K029
+    EXPAND MAP_PUT map, k029, k029
+    k030 = &K030
+    EXPAND MAP_PUT map, k030, k030
+    k031 = &K031
+    EXPAND MAP_PUT map, k031, k031
+    k032 = &K032
+    EXPAND MAP_PUT map, k032, k032
+    k033 = &K033
+    EXPAND MAP_PUT map, k033, k033
+    k034 = &K034
+    EXPAND MAP_PUT map, k034, k034
+    k035 = &K035
+    EXPAND MAP_PUT map, k035, k035
+    k036 = &K036
+    EXPAND MAP_PUT map, k036, k036
+    k037 = &K037
+    EXPAND MAP_PUT map, k037, k037
+    k038 = &K038
+    EXPAND MAP_PUT map, k038, k038
+    k039 = &K039
+    EXPAND MAP_PUT map, k039, k039
+    k040 = &K040
+    EXPAND MAP_PUT map, k040, k040
+    k041 = &K041
+    EXPAND MAP_PUT map, k041, k041
+    k042 = &K042
+    EXPAND MAP_PUT map, k042, k042
+    k043 = &K043
+    EXPAND MAP_PUT map, k043, k043
+    k044 = &K044
+    EXPAND MAP_PUT map, k044, k044
+    k045 = &K045
+    EXPAND MAP_PUT map, k045, k045
+    k046 = &K046
+    EXPAND MAP_PUT map, k046, k046
+    k047 = &K047
+    EXPAND MAP_PUT map, k047, k047
+    k048 = &K048
+    EXPAND MAP_PUT map, k048, k048
+    k049 = &K049
+    EXPAND MAP_PUT map, k049, k049
+    k050 = &K050
+    EXPAND MAP_PUT map, k050, k050
+    k051 = &K051
+    EXPAND MAP_PUT map, k051, k051
+    k052 = &K052
+    EXPAND MAP_PUT map, k052, k052
+    k053 = &K053
+    EXPAND MAP_PUT map, k053, k053
+    k054 = &K054
+    EXPAND MAP_PUT map, k054, k054
+    k055 = &K055
+    EXPAND MAP_PUT map, k055, k055
+    k056 = &K056
+    EXPAND MAP_PUT map, k056, k056
+    k057 = &K057
+    EXPAND MAP_PUT map, k057, k057
+    k058 = &K058
+    EXPAND MAP_PUT map, k058, k058
+    k059 = &K059
+    EXPAND MAP_PUT map, k059, k059
+    k060 = &K060
+    EXPAND MAP_PUT map, k060, k060
+    k061 = &K061
+    EXPAND MAP_PUT map, k061, k061
+    k062 = &K062
+    EXPAND MAP_PUT map, k062, k062
+    k063 = &K063
+    EXPAND MAP_PUT map, k063, k063
+    k064 = &K064
+    EXPAND MAP_PUT map, k064, k064
+    k065 = &K065
+    EXPAND MAP_PUT map, k065, k065
+    k066 = &K066
+    EXPAND MAP_PUT map, k066, k066
+    k067 = &K067
+    EXPAND MAP_PUT map, k067, k067
+    k068 = &K068
+    EXPAND MAP_PUT map, k068, k068
+    k069 = &K069
+    EXPAND MAP_PUT map, k069, k069
+    k070 = &K070
+    EXPAND MAP_PUT map, k070, k070
+    k071 = &K071
+    EXPAND MAP_PUT map, k071, k071
+    k072 = &K072
+    EXPAND MAP_PUT map, k072, k072
+    k073 = &K073
+    EXPAND MAP_PUT map, k073, k073
+    k074 = &K074
+    EXPAND MAP_PUT map, k074, k074
+    k075 = &K075
+    EXPAND MAP_PUT map, k075, k075
+    k076 = &K076
+    EXPAND MAP_PUT map, k076, k076
+    k077 = &K077
+    EXPAND MAP_PUT map, k077, k077
+    k078 = &K078
+    EXPAND MAP_PUT map, k078, k078
+    k079 = &K079
+    EXPAND MAP_PUT map, k079, k079
+    k080 = &K080
+    EXPAND MAP_PUT map, k080, k080
+    k081 = &K081
+    EXPAND MAP_PUT map, k081, k081
+    k082 = &K082
+    EXPAND MAP_PUT map, k082, k082
+    k083 = &K083
+    EXPAND MAP_PUT map, k083, k083
+    k084 = &K084
+    EXPAND MAP_PUT map, k084, k084
+    k085 = &K085
+    EXPAND MAP_PUT map, k085, k085
+    k086 = &K086
+    EXPAND MAP_PUT map, k086, k086
+    k087 = &K087
+    EXPAND MAP_PUT map, k087, k087
+    k088 = &K088
+    EXPAND MAP_PUT map, k088, k088
+    k089 = &K089
+    EXPAND MAP_PUT map, k089, k089
+    k090 = &K090
+    EXPAND MAP_PUT map, k090, k090
+    k091 = &K091
+    EXPAND MAP_PUT map, k091, k091
+    k092 = &K092
+    EXPAND MAP_PUT map, k092, k092
+    k093 = &K093
+    EXPAND MAP_PUT map, k093, k093
+    k094 = &K094
+    EXPAND MAP_PUT map, k094, k094
+    k095 = &K095
+    EXPAND MAP_PUT map, k095, k095
+    k096 = &K096
+    EXPAND MAP_PUT map, k096, k096
+    k097 = &K097
+    EXPAND MAP_PUT map, k097, k097
+    k098 = &K098
+    EXPAND MAP_PUT map, k098, k098
+    k099 = &K099
+    EXPAND MAP_PUT map, k099, k099
+    k100 = &K100
+    EXPAND MAP_PUT map, k100, k100
+    k101 = &K101
+    EXPAND MAP_PUT map, k101, k101
+    k102 = &K102
+    EXPAND MAP_PUT map, k102, k102
+    k103 = &K103
+    EXPAND MAP_PUT map, k103, k103
+    k104 = &K104
+    EXPAND MAP_PUT map, k104, k104
+    k105 = &K105
+    EXPAND MAP_PUT map, k105, k105
+    k106 = &K106
+    EXPAND MAP_PUT map, k106, k106
+    k107 = &K107
+    EXPAND MAP_PUT map, k107, k107
+    k108 = &K108
+    EXPAND MAP_PUT map, k108, k108
+    k109 = &K109
+    EXPAND MAP_PUT map, k109, k109
+    k110 = &K110
+    EXPAND MAP_PUT map, k110, k110
+    k111 = &K111
+    EXPAND MAP_PUT map, k111, k111
+    k112 = &K112
+    EXPAND MAP_PUT map, k112, k112
+    k113 = &K113
+    EXPAND MAP_PUT map, k113, k113
+    k114 = &K114
+    EXPAND MAP_PUT map, k114, k114
+    k115 = &K115
+    EXPAND MAP_PUT map, k115, k115
+    k116 = &K116
+    EXPAND MAP_PUT map, k116, k116
+    k117 = &K117
+    EXPAND MAP_PUT map, k117, k117
+    k118 = &K118
+    EXPAND MAP_PUT map, k118, k118
+    k119 = &K119
+    EXPAND MAP_PUT map, k119, k119
+    k120 = &K120
+    EXPAND MAP_PUT map, k120, k120
+    k121 = &K121
+    EXPAND MAP_PUT map, k121, k121
+    k122 = &K122
+    EXPAND MAP_PUT map, k122, k122
+    k123 = &K123
+    EXPAND MAP_PUT map, k123, k123
+    k124 = &K124
+    EXPAND MAP_PUT map, k124, k124
+    k125 = &K125
+    EXPAND MAP_PUT map, k125, k125
+    k126 = &K126
+    EXPAND MAP_PUT map, k126, k126
+    k127 = &K127
+    EXPAND MAP_PUT map, k127, k127
+    k128 = &K128
+    EXPAND MAP_PUT map, k128, k128
+    k129 = &K129
+    EXPAND MAP_PUT map, k129, k129
+    k130 = &K130
+    EXPAND MAP_PUT map, k130, k130
+    k131 = &K131
+    EXPAND MAP_PUT map, k131, k131
+    k132 = &K132
+    EXPAND MAP_PUT map, k132, k132
+    k133 = &K133
+    EXPAND MAP_PUT map, k133, k133
+    k134 = &K134
+    EXPAND MAP_PUT map, k134, k134
+    k135 = &K135
+    EXPAND MAP_PUT map, k135, k135
+    k136 = &K136
+    EXPAND MAP_PUT map, k136, k136
+    k137 = &K137
+    EXPAND MAP_PUT map, k137, k137
+    k138 = &K138
+    EXPAND MAP_PUT map, k138, k138
+    k139 = &K139
+    EXPAND MAP_PUT map, k139, k139
+    k140 = &K140
+    EXPAND MAP_PUT map, k140, k140
+    k141 = &K141
+    EXPAND MAP_PUT map, k141, k141
+    k142 = &K142
+    EXPAND MAP_PUT map, k142, k142
+    k143 = &K143
+    EXPAND MAP_PUT map, k143, k143
+    k144 = &K144
+    EXPAND MAP_PUT map, k144, k144
+    k145 = &K145
+    EXPAND MAP_PUT map, k145, k145
+    k146 = &K146
+    EXPAND MAP_PUT map, k146, k146
+    k147 = &K147
+    EXPAND MAP_PUT map, k147, k147
+    k148 = &K148
+    EXPAND MAP_PUT map, k148, k148
+    k149 = &K149
+    EXPAND MAP_PUT map, k149, k149
+    k150 = &K150
+    EXPAND MAP_PUT map, k150, k150
+    k151 = &K151
+    EXPAND MAP_PUT map, k151, k151
+    k152 = &K152
+    EXPAND MAP_PUT map, k152, k152
+    k153 = &K153
+    EXPAND MAP_PUT map, k153, k153
+    k154 = &K154
+    EXPAND MAP_PUT map, k154, k154
+    k155 = &K155
+    EXPAND MAP_PUT map, k155, k155
+    k156 = &K156
+    EXPAND MAP_PUT map, k156, k156
+    k157 = &K157
+    EXPAND MAP_PUT map, k157, k157
+    k158 = &K158
+    EXPAND MAP_PUT map, k158, k158
+    k159 = &K159
+    EXPAND MAP_PUT map, k159, k159
+    k160 = &K160
+    EXPAND MAP_PUT map, k160, k160
+    k161 = &K161
+    EXPAND MAP_PUT map, k161, k161
+    k162 = &K162
+    EXPAND MAP_PUT map, k162, k162
+    k163 = &K163
+    EXPAND MAP_PUT map, k163, k163
+    k164 = &K164
+    EXPAND MAP_PUT map, k164, k164
+    k165 = &K165
+    EXPAND MAP_PUT map, k165, k165
+    k166 = &K166
+    EXPAND MAP_PUT map, k166, k166
+    k167 = &K167
+    EXPAND MAP_PUT map, k167, k167
+    k168 = &K168
+    EXPAND MAP_PUT map, k168, k168
+    k169 = &K169
+    EXPAND MAP_PUT map, k169, k169
+    k170 = &K170
+    EXPAND MAP_PUT map, k170, k170
+    k171 = &K171
+    EXPAND MAP_PUT map, k171, k171
+    k172 = &K172
+    EXPAND MAP_PUT map, k172, k172
+    k173 = &K173
+    EXPAND MAP_PUT map, k173, k173
+    k174 = &K174
+    EXPAND MAP_PUT map, k174, k174
+    k175 = &K175
+    EXPAND MAP_PUT map, k175, k175
+    k176 = &K176
+    EXPAND MAP_PUT map, k176, k176
+    k177 = &K177
+    EXPAND MAP_PUT map, k177, k177
+    k178 = &K178
+    EXPAND MAP_PUT map, k178, k178
+    k179 = &K179
+    EXPAND MAP_PUT map, k179, k179
+    k180 = &K180
+    EXPAND MAP_PUT map, k180, k180
+    k181 = &K181
+    EXPAND MAP_PUT map, k181, k181
+    k182 = &K182
+    EXPAND MAP_PUT map, k182, k182
+    k183 = &K183
+    EXPAND MAP_PUT map, k183, k183
+    k184 = &K184
+    EXPAND MAP_PUT map, k184, k184
+    k185 = &K185
+    EXPAND MAP_PUT map, k185, k185
+    k186 = &K186
+    EXPAND MAP_PUT map, k186, k186
+    k187 = &K187
+    EXPAND MAP_PUT map, k187, k187
+    k188 = &K188
+    EXPAND MAP_PUT map, k188, k188
+    k189 = &K189
+    EXPAND MAP_PUT map, k189, k189
+    k190 = &K190
+    EXPAND MAP_PUT map, k190, k190
+    k191 = &K191
+    EXPAND MAP_PUT map, k191, k191
+    k192 = &K192
+    EXPAND MAP_PUT map, k192, k192
+    k193 = &K193
+    EXPAND MAP_PUT map, k193, k193
+    k194 = &K194
+    EXPAND MAP_PUT map, k194, k194
+    k195 = &K195
+    EXPAND MAP_PUT map, k195, k195
+    k196 = &K196
+    EXPAND MAP_PUT map, k196, k196
+    k197 = &K197
+    EXPAND MAP_PUT map, k197, k197
+    k198 = &K198
+    EXPAND MAP_PUT map, k198, k198
+    k199 = &K199
+    EXPAND MAP_PUT map, k199, k199
+    EXPAND MAP_LEN n, map
+    ok = eq n, 200
+    h000 = &K000
+    EXPAND MAP_CONTAINS_KEY c000, map, h000
+    ok = and ok, c000
+    h001 = &K001
+    EXPAND MAP_CONTAINS_KEY c001, map, h001
+    ok = and ok, c001
+    h002 = &K002
+    EXPAND MAP_CONTAINS_KEY c002, map, h002
+    ok = and ok, c002
+    h003 = &K003
+    EXPAND MAP_CONTAINS_KEY c003, map, h003
+    ok = and ok, c003
+    h004 = &K004
+    EXPAND MAP_CONTAINS_KEY c004, map, h004
+    ok = and ok, c004
+    h005 = &K005
+    EXPAND MAP_CONTAINS_KEY c005, map, h005
+    ok = and ok, c005
+    h006 = &K006
+    EXPAND MAP_CONTAINS_KEY c006, map, h006
+    ok = and ok, c006
+    h007 = &K007
+    EXPAND MAP_CONTAINS_KEY c007, map, h007
+    ok = and ok, c007
+    h008 = &K008
+    EXPAND MAP_CONTAINS_KEY c008, map, h008
+    ok = and ok, c008
+    h009 = &K009
+    EXPAND MAP_CONTAINS_KEY c009, map, h009
+    ok = and ok, c009
+    h010 = &K010
+    EXPAND MAP_CONTAINS_KEY c010, map, h010
+    ok = and ok, c010
+    h011 = &K011
+    EXPAND MAP_CONTAINS_KEY c011, map, h011
+    ok = and ok, c011
+    h012 = &K012
+    EXPAND MAP_CONTAINS_KEY c012, map, h012
+    ok = and ok, c012
+    h013 = &K013
+    EXPAND MAP_CONTAINS_KEY c013, map, h013
+    ok = and ok, c013
+    h014 = &K014
+    EXPAND MAP_CONTAINS_KEY c014, map, h014
+    ok = and ok, c014
+    h015 = &K015
+    EXPAND MAP_CONTAINS_KEY c015, map, h015
+    ok = and ok, c015
+    h016 = &K016
+    EXPAND MAP_CONTAINS_KEY c016, map, h016
+    ok = and ok, c016
+    h017 = &K017
+    EXPAND MAP_CONTAINS_KEY c017, map, h017
+    ok = and ok, c017
+    h018 = &K018
+    EXPAND MAP_CONTAINS_KEY c018, map, h018
+    ok = and ok, c018
+    h019 = &K019
+    EXPAND MAP_CONTAINS_KEY c019, map, h019
+    ok = and ok, c019
+    h020 = &K020
+    EXPAND MAP_CONTAINS_KEY c020, map, h020
+    ok = and ok, c020
+    h021 = &K021
+    EXPAND MAP_CONTAINS_KEY c021, map, h021
+    ok = and ok, c021
+    h022 = &K022
+    EXPAND MAP_CONTAINS_KEY c022, map, h022
+    ok = and ok, c022
+    h023 = &K023
+    EXPAND MAP_CONTAINS_KEY c023, map, h023
+    ok = and ok, c023
+    h024 = &K024
+    EXPAND MAP_CONTAINS_KEY c024, map, h024
+    ok = and ok, c024
+    h025 = &K025
+    EXPAND MAP_CONTAINS_KEY c025, map, h025
+    ok = and ok, c025
+    h026 = &K026
+    EXPAND MAP_CONTAINS_KEY c026, map, h026
+    ok = and ok, c026
+    h027 = &K027
+    EXPAND MAP_CONTAINS_KEY c027, map, h027
+    ok = and ok, c027
+    h028 = &K028
+    EXPAND MAP_CONTAINS_KEY c028, map, h028
+    ok = and ok, c028
+    h029 = &K029
+    EXPAND MAP_CONTAINS_KEY c029, map, h029
+    ok = and ok, c029
+    h030 = &K030
+    EXPAND MAP_CONTAINS_KEY c030, map, h030
+    ok = and ok, c030
+    h031 = &K031
+    EXPAND MAP_CONTAINS_KEY c031, map, h031
+    ok = and ok, c031
+    h032 = &K032
+    EXPAND MAP_CONTAINS_KEY c032, map, h032
+    ok = and ok, c032
+    h033 = &K033
+    EXPAND MAP_CONTAINS_KEY c033, map, h033
+    ok = and ok, c033
+    h034 = &K034
+    EXPAND MAP_CONTAINS_KEY c034, map, h034
+    ok = and ok, c034
+    h035 = &K035
+    EXPAND MAP_CONTAINS_KEY c035, map, h035
+    ok = and ok, c035
+    h036 = &K036
+    EXPAND MAP_CONTAINS_KEY c036, map, h036
+    ok = and ok, c036
+    h037 = &K037
+    EXPAND MAP_CONTAINS_KEY c037, map, h037
+    ok = and ok, c037
+    h038 = &K038
+    EXPAND MAP_CONTAINS_KEY c038, map, h038
+    ok = and ok, c038
+    h039 = &K039
+    EXPAND MAP_CONTAINS_KEY c039, map, h039
+    ok = and ok, c039
+    h040 = &K040
+    EXPAND MAP_CONTAINS_KEY c040, map, h040
+    ok = and ok, c040
+    h041 = &K041
+    EXPAND MAP_CONTAINS_KEY c041, map, h041
+    ok = and ok, c041
+    h042 = &K042
+    EXPAND MAP_CONTAINS_KEY c042, map, h042
+    ok = and ok, c042
+    h043 = &K043
+    EXPAND MAP_CONTAINS_KEY c043, map, h043
+    ok = and ok, c043
+    h044 = &K044
+    EXPAND MAP_CONTAINS_KEY c044, map, h044
+    ok = and ok, c044
+    h045 = &K045
+    EXPAND MAP_CONTAINS_KEY c045, map, h045
+    ok = and ok, c045
+    h046 = &K046
+    EXPAND MAP_CONTAINS_KEY c046, map, h046
+    ok = and ok, c046
+    h047 = &K047
+    EXPAND MAP_CONTAINS_KEY c047, map, h047
+    ok = and ok, c047
+    h048 = &K048
+    EXPAND MAP_CONTAINS_KEY c048, map, h048
+    ok = and ok, c048
+    h049 = &K049
+    EXPAND MAP_CONTAINS_KEY c049, map, h049
+    ok = and ok, c049
+    h050 = &K050
+    EXPAND MAP_CONTAINS_KEY c050, map, h050
+    ok = and ok, c050
+    h051 = &K051
+    EXPAND MAP_CONTAINS_KEY c051, map, h051
+    ok = and ok, c051
+    h052 = &K052
+    EXPAND MAP_CONTAINS_KEY c052, map, h052
+    ok = and ok, c052
+    h053 = &K053
+    EXPAND MAP_CONTAINS_KEY c053, map, h053
+    ok = and ok, c053
+    h054 = &K054
+    EXPAND MAP_CONTAINS_KEY c054, map, h054
+    ok = and ok, c054
+    h055 = &K055
+    EXPAND MAP_CONTAINS_KEY c055, map, h055
+    ok = and ok, c055
+    h056 = &K056
+    EXPAND MAP_CONTAINS_KEY c056, map, h056
+    ok = and ok, c056
+    h057 = &K057
+    EXPAND MAP_CONTAINS_KEY c057, map, h057
+    ok = and ok, c057
+    h058 = &K058
+    EXPAND MAP_CONTAINS_KEY c058, map, h058
+    ok = and ok, c058
+    h059 = &K059
+    EXPAND MAP_CONTAINS_KEY c059, map, h059
+    ok = and ok, c059
+    h060 = &K060
+    EXPAND MAP_CONTAINS_KEY c060, map, h060
+    ok = and ok, c060
+    h061 = &K061
+    EXPAND MAP_CONTAINS_KEY c061, map, h061
+    ok = and ok, c061
+    h062 = &K062
+    EXPAND MAP_CONTAINS_KEY c062, map, h062
+    ok = and ok, c062
+    h063 = &K063
+    EXPAND MAP_CONTAINS_KEY c063, map, h063
+    ok = and ok, c063
+    h064 = &K064
+    EXPAND MAP_CONTAINS_KEY c064, map, h064
+    ok = and ok, c064
+    h065 = &K065
+    EXPAND MAP_CONTAINS_KEY c065, map, h065
+    ok = and ok, c065
+    h066 = &K066
+    EXPAND MAP_CONTAINS_KEY c066, map, h066
+    ok = and ok, c066
+    h067 = &K067
+    EXPAND MAP_CONTAINS_KEY c067, map, h067
+    ok = and ok, c067
+    h068 = &K068
+    EXPAND MAP_CONTAINS_KEY c068, map, h068
+    ok = and ok, c068
+    h069 = &K069
+    EXPAND MAP_CONTAINS_KEY c069, map, h069
+    ok = and ok, c069
+    h070 = &K070
+    EXPAND MAP_CONTAINS_KEY c070, map, h070
+    ok = and ok, c070
+    h071 = &K071
+    EXPAND MAP_CONTAINS_KEY c071, map, h071
+    ok = and ok, c071
+    h072 = &K072
+    EXPAND MAP_CONTAINS_KEY c072, map, h072
+    ok = and ok, c072
+    h073 = &K073
+    EXPAND MAP_CONTAINS_KEY c073, map, h073
+    ok = and ok, c073
+    h074 = &K074
+    EXPAND MAP_CONTAINS_KEY c074, map, h074
+    ok = and ok, c074
+    h075 = &K075
+    EXPAND MAP_CONTAINS_KEY c075, map, h075
+    ok = and ok, c075
+    h076 = &K076
+    EXPAND MAP_CONTAINS_KEY c076, map, h076
+    ok = and ok, c076
+    h077 = &K077
+    EXPAND MAP_CONTAINS_KEY c077, map, h077
+    ok = and ok, c077
+    h078 = &K078
+    EXPAND MAP_CONTAINS_KEY c078, map, h078
+    ok = and ok, c078
+    h079 = &K079
+    EXPAND MAP_CONTAINS_KEY c079, map, h079
+    ok = and ok, c079
+    h080 = &K080
+    EXPAND MAP_CONTAINS_KEY c080, map, h080
+    ok = and ok, c080
+    h081 = &K081
+    EXPAND MAP_CONTAINS_KEY c081, map, h081
+    ok = and ok, c081
+    h082 = &K082
+    EXPAND MAP_CONTAINS_KEY c082, map, h082
+    ok = and ok, c082
+    h083 = &K083
+    EXPAND MAP_CONTAINS_KEY c083, map, h083
+    ok = and ok, c083
+    h084 = &K084
+    EXPAND MAP_CONTAINS_KEY c084, map, h084
+    ok = and ok, c084
+    h085 = &K085
+    EXPAND MAP_CONTAINS_KEY c085, map, h085
+    ok = and ok, c085
+    h086 = &K086
+    EXPAND MAP_CONTAINS_KEY c086, map, h086
+    ok = and ok, c086
+    h087 = &K087
+    EXPAND MAP_CONTAINS_KEY c087, map, h087
+    ok = and ok, c087
+    h088 = &K088
+    EXPAND MAP_CONTAINS_KEY c088, map, h088
+    ok = and ok, c088
+    h089 = &K089
+    EXPAND MAP_CONTAINS_KEY c089, map, h089
+    ok = and ok, c089
+    h090 = &K090
+    EXPAND MAP_CONTAINS_KEY c090, map, h090
+    ok = and ok, c090
+    h091 = &K091
+    EXPAND MAP_CONTAINS_KEY c091, map, h091
+    ok = and ok, c091
+    h092 = &K092
+    EXPAND MAP_CONTAINS_KEY c092, map, h092
+    ok = and ok, c092
+    h093 = &K093
+    EXPAND MAP_CONTAINS_KEY c093, map, h093
+    ok = and ok, c093
+    h094 = &K094
+    EXPAND MAP_CONTAINS_KEY c094, map, h094
+    ok = and ok, c094
+    h095 = &K095
+    EXPAND MAP_CONTAINS_KEY c095, map, h095
+    ok = and ok, c095
+    h096 = &K096
+    EXPAND MAP_CONTAINS_KEY c096, map, h096
+    ok = and ok, c096
+    h097 = &K097
+    EXPAND MAP_CONTAINS_KEY c097, map, h097
+    ok = and ok, c097
+    h098 = &K098
+    EXPAND MAP_CONTAINS_KEY c098, map, h098
+    ok = and ok, c098
+    h099 = &K099
+    EXPAND MAP_CONTAINS_KEY c099, map, h099
+    ok = and ok, c099
+    h100 = &K100
+    EXPAND MAP_CONTAINS_KEY c100, map, h100
+    ok = and ok, c100
+    h101 = &K101
+    EXPAND MAP_CONTAINS_KEY c101, map, h101
+    ok = and ok, c101
+    h102 = &K102
+    EXPAND MAP_CONTAINS_KEY c102, map, h102
+    ok = and ok, c102
+    h103 = &K103
+    EXPAND MAP_CONTAINS_KEY c103, map, h103
+    ok = and ok, c103
+    h104 = &K104
+    EXPAND MAP_CONTAINS_KEY c104, map, h104
+    ok = and ok, c104
+    h105 = &K105
+    EXPAND MAP_CONTAINS_KEY c105, map, h105
+    ok = and ok, c105
+    h106 = &K106
+    EXPAND MAP_CONTAINS_KEY c106, map, h106
+    ok = and ok, c106
+    h107 = &K107
+    EXPAND MAP_CONTAINS_KEY c107, map, h107
+    ok = and ok, c107
+    h108 = &K108
+    EXPAND MAP_CONTAINS_KEY c108, map, h108
+    ok = and ok, c108
+    h109 = &K109
+    EXPAND MAP_CONTAINS_KEY c109, map, h109
+    ok = and ok, c109
+    h110 = &K110
+    EXPAND MAP_CONTAINS_KEY c110, map, h110
+    ok = and ok, c110
+    h111 = &K111
+    EXPAND MAP_CONTAINS_KEY c111, map, h111
+    ok = and ok, c111
+    h112 = &K112
+    EXPAND MAP_CONTAINS_KEY c112, map, h112
+    ok = and ok, c112
+    h113 = &K113
+    EXPAND MAP_CONTAINS_KEY c113, map, h113
+    ok = and ok, c113
+    h114 = &K114
+    EXPAND MAP_CONTAINS_KEY c114, map, h114
+    ok = and ok, c114
+    h115 = &K115
+    EXPAND MAP_CONTAINS_KEY c115, map, h115
+    ok = and ok, c115
+    h116 = &K116
+    EXPAND MAP_CONTAINS_KEY c116, map, h116
+    ok = and ok, c116
+    h117 = &K117
+    EXPAND MAP_CONTAINS_KEY c117, map, h117
+    ok = and ok, c117
+    h118 = &K118
+    EXPAND MAP_CONTAINS_KEY c118, map, h118
+    ok = and ok, c118
+    h119 = &K119
+    EXPAND MAP_CONTAINS_KEY c119, map, h119
+    ok = and ok, c119
+    h120 = &K120
+    EXPAND MAP_CONTAINS_KEY c120, map, h120
+    ok = and ok, c120
+    h121 = &K121
+    EXPAND MAP_CONTAINS_KEY c121, map, h121
+    ok = and ok, c121
+    h122 = &K122
+    EXPAND MAP_CONTAINS_KEY c122, map, h122
+    ok = and ok, c122
+    h123 = &K123
+    EXPAND MAP_CONTAINS_KEY c123, map, h123
+    ok = and ok, c123
+    h124 = &K124
+    EXPAND MAP_CONTAINS_KEY c124, map, h124
+    ok = and ok, c124
+    h125 = &K125
+    EXPAND MAP_CONTAINS_KEY c125, map, h125
+    ok = and ok, c125
+    h126 = &K126
+    EXPAND MAP_CONTAINS_KEY c126, map, h126
+    ok = and ok, c126
+    h127 = &K127
+    EXPAND MAP_CONTAINS_KEY c127, map, h127
+    ok = and ok, c127
+    h128 = &K128
+    EXPAND MAP_CONTAINS_KEY c128, map, h128
+    ok = and ok, c128
+    h129 = &K129
+    EXPAND MAP_CONTAINS_KEY c129, map, h129
+    ok = and ok, c129
+    h130 = &K130
+    EXPAND MAP_CONTAINS_KEY c130, map, h130
+    ok = and ok, c130
+    h131 = &K131
+    EXPAND MAP_CONTAINS_KEY c131, map, h131
+    ok = and ok, c131
+    h132 = &K132
+    EXPAND MAP_CONTAINS_KEY c132, map, h132
+    ok = and ok, c132
+    h133 = &K133
+    EXPAND MAP_CONTAINS_KEY c133, map, h133
+    ok = and ok, c133
+    h134 = &K134
+    EXPAND MAP_CONTAINS_KEY c134, map, h134
+    ok = and ok, c134
+    h135 = &K135
+    EXPAND MAP_CONTAINS_KEY c135, map, h135
+    ok = and ok, c135
+    h136 = &K136
+    EXPAND MAP_CONTAINS_KEY c136, map, h136
+    ok = and ok, c136
+    h137 = &K137
+    EXPAND MAP_CONTAINS_KEY c137, map, h137
+    ok = and ok, c137
+    h138 = &K138
+    EXPAND MAP_CONTAINS_KEY c138, map, h138
+    ok = and ok, c138
+    h139 = &K139
+    EXPAND MAP_CONTAINS_KEY c139, map, h139
+    ok = and ok, c139
+    h140 = &K140
+    EXPAND MAP_CONTAINS_KEY c140, map, h140
+    ok = and ok, c140
+    h141 = &K141
+    EXPAND MAP_CONTAINS_KEY c141, map, h141
+    ok = and ok, c141
+    h142 = &K142
+    EXPAND MAP_CONTAINS_KEY c142, map, h142
+    ok = and ok, c142
+    h143 = &K143
+    EXPAND MAP_CONTAINS_KEY c143, map, h143
+    ok = and ok, c143
+    h144 = &K144
+    EXPAND MAP_CONTAINS_KEY c144, map, h144
+    ok = and ok, c144
+    h145 = &K145
+    EXPAND MAP_CONTAINS_KEY c145, map, h145
+    ok = and ok, c145
+    h146 = &K146
+    EXPAND MAP_CONTAINS_KEY c146, map, h146
+    ok = and ok, c146
+    h147 = &K147
+    EXPAND MAP_CONTAINS_KEY c147, map, h147
+    ok = and ok, c147
+    h148 = &K148
+    EXPAND MAP_CONTAINS_KEY c148, map, h148
+    ok = and ok, c148
+    h149 = &K149
+    EXPAND MAP_CONTAINS_KEY c149, map, h149
+    ok = and ok, c149
+    h150 = &K150
+    EXPAND MAP_CONTAINS_KEY c150, map, h150
+    ok = and ok, c150
+    h151 = &K151
+    EXPAND MAP_CONTAINS_KEY c151, map, h151
+    ok = and ok, c151
+    h152 = &K152
+    EXPAND MAP_CONTAINS_KEY c152, map, h152
+    ok = and ok, c152
+    h153 = &K153
+    EXPAND MAP_CONTAINS_KEY c153, map, h153
+    ok = and ok, c153
+    h154 = &K154
+    EXPAND MAP_CONTAINS_KEY c154, map, h154
+    ok = and ok, c154
+    h155 = &K155
+    EXPAND MAP_CONTAINS_KEY c155, map, h155
+    ok = and ok, c155
+    h156 = &K156
+    EXPAND MAP_CONTAINS_KEY c156, map, h156
+    ok = and ok, c156
+    h157 = &K157
+    EXPAND MAP_CONTAINS_KEY c157, map, h157
+    ok = and ok, c157
+    h158 = &K158
+    EXPAND MAP_CONTAINS_KEY c158, map, h158
+    ok = and ok, c158
+    h159 = &K159
+    EXPAND MAP_CONTAINS_KEY c159, map, h159
+    ok = and ok, c159
+    h160 = &K160
+    EXPAND MAP_CONTAINS_KEY c160, map, h160
+    ok = and ok, c160
+    h161 = &K161
+    EXPAND MAP_CONTAINS_KEY c161, map, h161
+    ok = and ok, c161
+    h162 = &K162
+    EXPAND MAP_CONTAINS_KEY c162, map, h162
+    ok = and ok, c162
+    h163 = &K163
+    EXPAND MAP_CONTAINS_KEY c163, map, h163
+    ok = and ok, c163
+    h164 = &K164
+    EXPAND MAP_CONTAINS_KEY c164, map, h164
+    ok = and ok, c164
+    h165 = &K165
+    EXPAND MAP_CONTAINS_KEY c165, map, h165
+    ok = and ok, c165
+    h166 = &K166
+    EXPAND MAP_CONTAINS_KEY c166, map, h166
+    ok = and ok, c166
+    h167 = &K167
+    EXPAND MAP_CONTAINS_KEY c167, map, h167
+    ok = and ok, c167
+    h168 = &K168
+    EXPAND MAP_CONTAINS_KEY c168, map, h168
+    ok = and ok, c168
+    h169 = &K169
+    EXPAND MAP_CONTAINS_KEY c169, map, h169
+    ok = and ok, c169
+    h170 = &K170
+    EXPAND MAP_CONTAINS_KEY c170, map, h170
+    ok = and ok, c170
+    h171 = &K171
+    EXPAND MAP_CONTAINS_KEY c171, map, h171
+    ok = and ok, c171
+    h172 = &K172
+    EXPAND MAP_CONTAINS_KEY c172, map, h172
+    ok = and ok, c172
+    h173 = &K173
+    EXPAND MAP_CONTAINS_KEY c173, map, h173
+    ok = and ok, c173
+    h174 = &K174
+    EXPAND MAP_CONTAINS_KEY c174, map, h174
+    ok = and ok, c174
+    h175 = &K175
+    EXPAND MAP_CONTAINS_KEY c175, map, h175
+    ok = and ok, c175
+    h176 = &K176
+    EXPAND MAP_CONTAINS_KEY c176, map, h176
+    ok = and ok, c176
+    h177 = &K177
+    EXPAND MAP_CONTAINS_KEY c177, map, h177
+    ok = and ok, c177
+    h178 = &K178
+    EXPAND MAP_CONTAINS_KEY c178, map, h178
+    ok = and ok, c178
+    h179 = &K179
+    EXPAND MAP_CONTAINS_KEY c179, map, h179
+    ok = and ok, c179
+    h180 = &K180
+    EXPAND MAP_CONTAINS_KEY c180, map, h180
+    ok = and ok, c180
+    h181 = &K181
+    EXPAND MAP_CONTAINS_KEY c181, map, h181
+    ok = and ok, c181
+    h182 = &K182
+    EXPAND MAP_CONTAINS_KEY c182, map, h182
+    ok = and ok, c182
+    h183 = &K183
+    EXPAND MAP_CONTAINS_KEY c183, map, h183
+    ok = and ok, c183
+    h184 = &K184
+    EXPAND MAP_CONTAINS_KEY c184, map, h184
+    ok = and ok, c184
+    h185 = &K185
+    EXPAND MAP_CONTAINS_KEY c185, map, h185
+    ok = and ok, c185
+    h186 = &K186
+    EXPAND MAP_CONTAINS_KEY c186, map, h186
+    ok = and ok, c186
+    h187 = &K187
+    EXPAND MAP_CONTAINS_KEY c187, map, h187
+    ok = and ok, c187
+    h188 = &K188
+    EXPAND MAP_CONTAINS_KEY c188, map, h188
+    ok = and ok, c188
+    h189 = &K189
+    EXPAND MAP_CONTAINS_KEY c189, map, h189
+    ok = and ok, c189
+    h190 = &K190
+    EXPAND MAP_CONTAINS_KEY c190, map, h190
+    ok = and ok, c190
+    h191 = &K191
+    EXPAND MAP_CONTAINS_KEY c191, map, h191
+    ok = and ok, c191
+    h192 = &K192
+    EXPAND MAP_CONTAINS_KEY c192, map, h192
+    ok = and ok, c192
+    h193 = &K193
+    EXPAND MAP_CONTAINS_KEY c193, map, h193
+    ok = and ok, c193
+    h194 = &K194
+    EXPAND MAP_CONTAINS_KEY c194, map, h194
+    ok = and ok, c194
+    h195 = &K195
+    EXPAND MAP_CONTAINS_KEY c195, map, h195
+    ok = and ok, c195
+    h196 = &K196
+    EXPAND MAP_CONTAINS_KEY c196, map, h196
+    ok = and ok, c196
+    h197 = &K197
+    EXPAND MAP_CONTAINS_KEY c197, map, h197
+    ok = and ok, c197
+    h198 = &K198
+    EXPAND MAP_CONTAINS_KEY c198, map, h198
+    ok = and ok, c198
+    h199 = &K199
+    EXPAND MAP_CONTAINS_KEY c199, map, h199
+    ok = and ok, c199
+    !n
+    !k000
+    !h000
+    !c000
+    !k001
+    !h001
+    !c001
+    !k002
+    !h002
+    !c002
+    !k003
+    !h003
+    !c003
+    !k004
+    !h004
+    !c004
+    !k005
+    !h005
+    !c005
+    !k006
+    !h006
+    !c006
+    !k007
+    !h007
+    !c007
+    !k008
+    !h008
+    !c008
+    !k009
+    !h009
+    !c009
+    !k010
+    !h010
+    !c010
+    !k011
+    !h011
+    !c011
+    !k012
+    !h012
+    !c012
+    !k013
+    !h013
+    !c013
+    !k014
+    !h014
+    !c014
+    !k015
+    !h015
+    !c015
+    !k016
+    !h016
+    !c016
+    !k017
+    !h017
+    !c017
+    !k018
+    !h018
+    !c018
+    !k019
+    !h019
+    !c019
+    !k020
+    !h020
+    !c020
+    !k021
+    !h021
+    !c021
+    !k022
+    !h022
+    !c022
+    !k023
+    !h023
+    !c023
+    !k024
+    !h024
+    !c024
+    !k025
+    !h025
+    !c025
+    !k026
+    !h026
+    !c026
+    !k027
+    !h027
+    !c027
+    !k028
+    !h028
+    !c028
+    !k029
+    !h029
+    !c029
+    !k030
+    !h030
+    !c030
+    !k031
+    !h031
+    !c031
+    !k032
+    !h032
+    !c032
+    !k033
+    !h033
+    !c033
+    !k034
+    !h034
+    !c034
+    !k035
+    !h035
+    !c035
+    !k036
+    !h036
+    !c036
+    !k037
+    !h037
+    !c037
+    !k038
+    !h038
+    !c038
+    !k039
+    !h039
+    !c039
+    !k040
+    !h040
+    !c040
+    !k041
+    !h041
+    !c041
+    !k042
+    !h042
+    !c042
+    !k043
+    !h043
+    !c043
+    !k044
+    !h044
+    !c044
+    !k045
+    !h045
+    !c045
+    !k046
+    !h046
+    !c046
+    !k047
+    !h047
+    !c047
+    !k048
+    !h048
+    !c048
+    !k049
+    !h049
+    !c049
+    !k050
+    !h050
+    !c050
+    !k051
+    !h051
+    !c051
+    !k052
+    !h052
+    !c052
+    !k053
+    !h053
+    !c053
+    !k054
+    !h054
+    !c054
+    !k055
+    !h055
+    !c055
+    !k056
+    !h056
+    !c056
+    !k057
+    !h057
+    !c057
+    !k058
+    !h058
+    !c058
+    !k059
+    !h059
+    !c059
+    !k060
+    !h060
+    !c060
+    !k061
+    !h061
+    !c061
+    !k062
+    !h062
+    !c062
+    !k063
+    !h063
+    !c063
+    !k064
+    !h064
+    !c064
+    !k065
+    !h065
+    !c065
+    !k066
+    !h066
+    !c066
+    !k067
+    !h067
+    !c067
+    !k068
+    !h068
+    !c068
+    !k069
+    !h069
+    !c069
+    !k070
+    !h070
+    !c070
+    !k071
+    !h071
+    !c071
+    !k072
+    !h072
+    !c072
+    !k073
+    !h073
+    !c073
+    !k074
+    !h074
+    !c074
+    !k075
+    !h075
+    !c075
+    !k076
+    !h076
+    !c076
+    !k077
+    !h077
+    !c077
+    !k078
+    !h078
+    !c078
+    !k079
+    !h079
+    !c079
+    !k080
+    !h080
+    !c080
+    !k081
+    !h081
+    !c081
+    !k082
+    !h082
+    !c082
+    !k083
+    !h083
+    !c083
+    !k084
+    !h084
+    !c084
+    !k085
+    !h085
+    !c085
+    !k086
+    !h086
+    !c086
+    !k087
+    !h087
+    !c087
+    !k088
+    !h088
+    !c088
+    !k089
+    !h089
+    !c089
+    !k090
+    !h090
+    !c090
+    !k091
+    !h091
+    !c091
+    !k092
+    !h092
+    !c092
+    !k093
+    !h093
+    !c093
+    !k094
+    !h094
+    !c094
+    !k095
+    !h095
+    !c095
+    !k096
+    !h096
+    !c096
+    !k097
+    !h097
+    !c097
+    !k098
+    !h098
+    !c098
+    !k099
+    !h099
+    !c099
+    !k100
+    !h100
+    !c100
+    !k101
+    !h101
+    !c101
+    !k102
+    !h102
+    !c102
+    !k103
+    !h103
+    !c103
+    !k104
+    !h104
+    !c104
+    !k105
+    !h105
+    !c105
+    !k106
+    !h106
+    !c106
+    !k107
+    !h107
+    !c107
+    !k108
+    !h108
+    !c108
+    !k109
+    !h109
+    !c109
+    !k110
+    !h110
+    !c110
+    !k111
+    !h111
+    !c111
+    !k112
+    !h112
+    !c112
+    !k113
+    !h113
+    !c113
+    !k114
+    !h114
+    !c114
+    !k115
+    !h115
+    !c115
+    !k116
+    !h116
+    !c116
+    !k117
+    !h117
+    !c117
+    !k118
+    !h118
+    !c118
+    !k119
+    !h119
+    !c119
+    !k120
+    !h120
+    !c120
+    !k121
+    !h121
+    !c121
+    !k122
+    !h122
+    !c122
+    !k123
+    !h123
+    !c123
+    !k124
+    !h124
+    !c124
+    !k125
+    !h125
+    !c125
+    !k126
+    !h126
+    !c126
+    !k127
+    !h127
+    !c127
+    !k128
+    !h128
+    !c128
+    !k129
+    !h129
+    !c129
+    !k130
+    !h130
+    !c130
+    !k131
+    !h131
+    !c131
+    !k132
+    !h132
+    !c132
+    !k133
+    !h133
+    !c133
+    !k134
+    !h134
+    !c134
+    !k135
+    !h135
+    !c135
+    !k136
+    !h136
+    !c136
+    !k137
+    !h137
+    !c137
+    !k138
+    !h138
+    !c138
+    !k139
+    !h139
+    !c139
+    !k140
+    !h140
+    !c140
+    !k141
+    !h141
+    !c141
+    !k142
+    !h142
+    !c142
+    !k143
+    !h143
+    !c143
+    !k144
+    !h144
+    !c144
+    !k145
+    !h145
+    !c145
+    !k146
+    !h146
+    !c146
+    !k147
+    !h147
+    !c147
+    !k148
+    !h148
+    !c148
+    !k149
+    !h149
+    !c149
+    !k150
+    !h150
+    !c150
+    !k151
+    !h151
+    !c151
+    !k152
+    !h152
+    !c152
+    !k153
+    !h153
+    !c153
+    !k154
+    !h154
+    !c154
+    !k155
+    !h155
+    !c155
+    !k156
+    !h156
+    !c156
+    !k157
+    !h157
+    !c157
+    !k158
+    !h158
+    !c158
+    !k159
+    !h159
+    !c159
+    !k160
+    !h160
+    !c160
+    !k161
+    !h161
+    !c161
+    !k162
+    !h162
+    !c162
+    !k163
+    !h163
+    !c163
+    !k164
+    !h164
+    !c164
+    !k165
+    !h165
+    !c165
+    !k166
+    !h166
+    !c166
+    !k167
+    !h167
+    !c167
+    !k168
+    !h168
+    !c168
+    !k169
+    !h169
+    !c169
+    !k170
+    !h170
+    !c170
+    !k171
+    !h171
+    !c171
+    !k172
+    !h172
+    !c172
+    !k173
+    !h173
+    !c173
+    !k174
+    !h174
+    !c174
+    !k175
+    !h175
+    !c175
+    !k176
+    !h176
+    !c176
+    !k177
+    !h177
+    !c177
+    !k178
+    !h178
+    !c178
+    !k179
+    !h179
+    !c179
+    !k180
+    !h180
+    !c180
+    !k181
+    !h181
+    !c181
+    !k182
+    !h182
+    !c182
+    !k183
+    !h183
+    !c183
+    !k184
+    !h184
+    !c184
+    !k185
+    !h185
+    !c185
+    !k186
+    !h186
+    !c186
+    !k187
+    !h187
+    !c187
+    !k188
+    !h188
+    !c188
+    !k189
+    !h189
+    !c189
+    !k190
+    !h190
+    !c190
+    !k191
+    !h191
+    !c191
+    !k192
+    !h192
+    !c192
+    !k193
+    !h193
+    !c193
+    !k194
+    !h194
+    !c194
+    !k195
+    !h195
+    !c195
+    !k196
+    !h196
+    !c196
+    !k197
+    !h197
+    !c197
+    !k198
+    !h198
+    !c198
+    !k199
+    !h199
+    !c199
+    EXPAND MAP_FREE map
+    br ok -> L_OK, L_BAD
+L_OK:
+    call @sa_print_bytes(&OK, 3)
+    !ok
+    return 0
+L_BAD:
+    call @sa_print_bytes(&BAD, 4)
+    !ok
+    return 1

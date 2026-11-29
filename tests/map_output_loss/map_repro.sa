@@ -1,0 +1,391 @@
+@import "../../sci/sa_std/io/io.sai"
+@import "../../sci/sa_std/collections/hashmap.sa"
+@import "../../sci/sa_std/collections/vec/vec.sa"
+@const OK = utf8:"OK\n"
+@const BAD = utf8:"BAD\n"
+
+@const K00 = utf8:"w0000"
+@const K01 = utf8:"w0001"
+@const K02 = utf8:"w0002"
+@const K03 = utf8:"w0003"
+@const K04 = utf8:"w0004"
+@const K05 = utf8:"w0005"
+@const K06 = utf8:"w0006"
+@const K07 = utf8:"w0007"
+@const K08 = utf8:"w0008"
+@const K09 = utf8:"w0009"
+@const K10 = utf8:"w0010"
+@const K11 = utf8:"w0011"
+@const K12 = utf8:"w0012"
+@const K13 = utf8:"w0013"
+@const K14 = utf8:"w0014"
+@const K15 = utf8:"w0015"
+@const K16 = utf8:"w0016"
+@const K17 = utf8:"w0017"
+@const K18 = utf8:"w0018"
+@const K19 = utf8:"w0019"
+@const K20 = utf8:"w0020"
+@const K21 = utf8:"w0021"
+@const K22 = utf8:"w0022"
+@const K23 = utf8:"w0023"
+@const K24 = utf8:"w0024"
+@const K25 = utf8:"w0025"
+@const K26 = utf8:"w0026"
+@const K27 = utf8:"w0027"
+@const K28 = utf8:"w0028"
+@const K29 = utf8:"w0029"
+@const K30 = utf8:"w0030"
+@const K31 = utf8:"w0031"
+@const K32 = utf8:"w0032"
+@const K33 = utf8:"w0033"
+@const K34 = utf8:"w0034"
+@const K35 = utf8:"w0035"
+@const K36 = utf8:"w0036"
+@const K37 = utf8:"w0037"
+@const K38 = utf8:"w0038"
+@const K39 = utf8:"w0039"
+
+@main() -> i32:
+L_ENTRY:
+    EXPAND MAP_NEW map
+    k00 = &K00
+    EXPAND MAP_PUT map, k00, k00
+    k01 = &K01
+    EXPAND MAP_PUT map, k01, k01
+    k02 = &K02
+    EXPAND MAP_PUT map, k02, k02
+    k03 = &K03
+    EXPAND MAP_PUT map, k03, k03
+    k04 = &K04
+    EXPAND MAP_PUT map, k04, k04
+    k05 = &K05
+    EXPAND MAP_PUT map, k05, k05
+    k06 = &K06
+    EXPAND MAP_PUT map, k06, k06
+    k07 = &K07
+    EXPAND MAP_PUT map, k07, k07
+    k08 = &K08
+    EXPAND MAP_PUT map, k08, k08
+    k09 = &K09
+    EXPAND MAP_PUT map, k09, k09
+    k10 = &K10
+    EXPAND MAP_PUT map, k10, k10
+    k11 = &K11
+    EXPAND MAP_PUT map, k11, k11
+    k12 = &K12
+    EXPAND MAP_PUT map, k12, k12
+    k13 = &K13
+    EXPAND MAP_PUT map, k13, k13
+    k14 = &K14
+    EXPAND MAP_PUT map, k14, k14
+    k15 = &K15
+    EXPAND MAP_PUT map, k15, k15
+    k16 = &K16
+    EXPAND MAP_PUT map, k16, k16
+    k17 = &K17
+    EXPAND MAP_PUT map, k17, k17
+    k18 = &K18
+    EXPAND MAP_PUT map, k18, k18
+    k19 = &K19
+    EXPAND MAP_PUT map, k19, k19
+    k20 = &K20
+    EXPAND MAP_PUT map, k20, k20
+    k21 = &K21
+    EXPAND MAP_PUT map, k21, k21
+    k22 = &K22
+    EXPAND MAP_PUT map, k22, k22
+    k23 = &K23
+    EXPAND MAP_PUT map, k23, k23
+    k24 = &K24
+    EXPAND MAP_PUT map, k24, k24
+    k25 = &K25
+    EXPAND MAP_PUT map, k25, k25
+    k26 = &K26
+    EXPAND MAP_PUT map, k26, k26
+    k27 = &K27
+    EXPAND MAP_PUT map, k27, k27
+    k28 = &K28
+    EXPAND MAP_PUT map, k28, k28
+    k29 = &K29
+    EXPAND MAP_PUT map, k29, k29
+    k30 = &K30
+    EXPAND MAP_PUT map, k30, k30
+    k31 = &K31
+    EXPAND MAP_PUT map, k31, k31
+    k32 = &K32
+    EXPAND MAP_PUT map, k32, k32
+    k33 = &K33
+    EXPAND MAP_PUT map, k33, k33
+    k34 = &K34
+    EXPAND MAP_PUT map, k34, k34
+    k35 = &K35
+    EXPAND MAP_PUT map, k35, k35
+    k36 = &K36
+    EXPAND MAP_PUT map, k36, k36
+    k37 = &K37
+    EXPAND MAP_PUT map, k37, k37
+    k38 = &K38
+    EXPAND MAP_PUT map, k38, k38
+    k39 = &K39
+    EXPAND MAP_PUT map, k39, k39
+    EXPAND MAP_LEN n, map
+    EXPAND MAP_ITER it, map
+    EXPAND VEC_LEN itlen, it
+    ok_len = eq n, 40
+    ok_it = eq itlen, 80
+    ok = and ok_len, ok_it
+    h00 = &K00
+    EXPAND MAP_CONTAINS_KEY c00, map, h00
+    ok = and ok, c00
+    h01 = &K01
+    EXPAND MAP_CONTAINS_KEY c01, map, h01
+    ok = and ok, c01
+    h02 = &K02
+    EXPAND MAP_CONTAINS_KEY c02, map, h02
+    ok = and ok, c02
+    h03 = &K03
+    EXPAND MAP_CONTAINS_KEY c03, map, h03
+    ok = and ok, c03
+    h04 = &K04
+    EXPAND MAP_CONTAINS_KEY c04, map, h04
+    ok = and ok, c04
+    h05 = &K05
+    EXPAND MAP_CONTAINS_KEY c05, map, h05
+    ok = and ok, c05
+    h06 = &K06
+    EXPAND MAP_CONTAINS_KEY c06, map, h06
+    ok = and ok, c06
+    h07 = &K07
+    EXPAND MAP_CONTAINS_KEY c07, map, h07
+    ok = and ok, c07
+    h08 = &K08
+    EXPAND MAP_CONTAINS_KEY c08, map, h08
+    ok = and ok, c08
+    h09 = &K09
+    EXPAND MAP_CONTAINS_KEY c09, map, h09
+    ok = and ok, c09
+    h10 = &K10
+    EXPAND MAP_CONTAINS_KEY c10, map, h10
+    ok = and ok, c10
+    h11 = &K11
+    EXPAND MAP_CONTAINS_KEY c11, map, h11
+    ok = and ok, c11
+    h12 = &K12
+    EXPAND MAP_CONTAINS_KEY c12, map, h12
+    ok = and ok, c12
+    h13 = &K13
+    EXPAND MAP_CONTAINS_KEY c13, map, h13
+    ok = and ok, c13
+    h14 = &K14
+    EXPAND MAP_CONTAINS_KEY c14, map, h14
+    ok = and ok, c14
+    h15 = &K15
+    EXPAND MAP_CONTAINS_KEY c15, map, h15
+    ok = and ok, c15
+    h16 = &K16
+    EXPAND MAP_CONTAINS_KEY c16, map, h16
+    ok = and ok, c16
+    h17 = &K17
+    EXPAND MAP_CONTAINS_KEY c17, map, h17
+    ok = and ok, c17
+    h18 = &K18
+    EXPAND MAP_CONTAINS_KEY c18, map, h18
+    ok = and ok, c18
+    h19 = &K19
+    EXPAND MAP_CONTAINS_KEY c19, map, h19
+    ok = and ok, c19
+    h20 = &K20
+    EXPAND MAP_CONTAINS_KEY c20, map, h20
+    ok = and ok, c20
+    h21 = &K21
+    EXPAND MAP_CONTAINS_KEY c21, map, h21
+    ok = and ok, c21
+    h22 = &K22
+    EXPAND MAP_CONTAINS_KEY c22, map, h22
+    ok = and ok, c22
+    h23 = &K23
+    EXPAND MAP_CONTAINS_KEY c23, map, h23
+    ok = and ok, c23
+    h24 = &K24
+    EXPAND MAP_CONTAINS_KEY c24, map, h24
+    ok = and ok, c24
+    h25 = &K25
+    EXPAND MAP_CONTAINS_KEY c25, map, h25
+    ok = and ok, c25
+    h26 = &K26
+    EXPAND MAP_CONTAINS_KEY c26, map, h26
+    ok = and ok, c26
+    h27 = &K27
+    EXPAND MAP_CONTAINS_KEY c27, map, h27
+    ok = and ok, c27
+    h28 = &K28
+    EXPAND MAP_CONTAINS_KEY c28, map, h28
+    ok = and ok, c28
+    h29 = &K29
+    EXPAND MAP_CONTAINS_KEY c29, map, h29
+    ok = and ok, c29
+    h30 = &K30
+    EXPAND MAP_CONTAINS_KEY c30, map, h30
+    ok = and ok, c30
+    h31 = &K31
+    EXPAND MAP_CONTAINS_KEY c31, map, h31
+    ok = and ok, c31
+    h32 = &K32
+    EXPAND MAP_CONTAINS_KEY c32, map, h32
+    ok = and ok, c32
+    h33 = &K33
+    EXPAND MAP_CONTAINS_KEY c33, map, h33
+    ok = and ok, c33
+    h34 = &K34
+    EXPAND MAP_CONTAINS_KEY c34, map, h34
+    ok = and ok, c34
+    h35 = &K35
+    EXPAND MAP_CONTAINS_KEY c35, map, h35
+    ok = and ok, c35
+    h36 = &K36
+    EXPAND MAP_CONTAINS_KEY c36, map, h36
+    ok = and ok, c36
+    h37 = &K37
+    EXPAND MAP_CONTAINS_KEY c37, map, h37
+    ok = and ok, c37
+    h38 = &K38
+    EXPAND MAP_CONTAINS_KEY c38, map, h38
+    ok = and ok, c38
+    h39 = &K39
+    EXPAND MAP_CONTAINS_KEY c39, map, h39
+    ok = and ok, c39
+    !n
+    !itlen
+    !ok_len
+    !ok_it
+    !k00
+    !h00
+    !c00
+    !k01
+    !h01
+    !c01
+    !k02
+    !h02
+    !c02
+    !k03
+    !h03
+    !c03
+    !k04
+    !h04
+    !c04
+    !k05
+    !h05
+    !c05
+    !k06
+    !h06
+    !c06
+    !k07
+    !h07
+    !c07
+    !k08
+    !h08
+    !c08
+    !k09
+    !h09
+    !c09
+    !k10
+    !h10
+    !c10
+    !k11
+    !h11
+    !c11
+    !k12
+    !h12
+    !c12
+    !k13
+    !h13
+    !c13
+    !k14
+    !h14
+    !c14
+    !k15
+    !h15
+    !c15
+    !k16
+    !h16
+    !c16
+    !k17
+    !h17
+    !c17
+    !k18
+    !h18
+    !c18
+    !k19
+    !h19
+    !c19
+    !k20
+    !h20
+    !c20
+    !k21
+    !h21
+    !c21
+    !k22
+    !h22
+    !c22
+    !k23
+    !h23
+    !c23
+    !k24
+    !h24
+    !c24
+    !k25
+    !h25
+    !c25
+    !k26
+    !h26
+    !c26
+    !k27
+    !h27
+    !c27
+    !k28
+    !h28
+    !c28
+    !k29
+    !h29
+    !c29
+    !k30
+    !h30
+    !c30
+    !k31
+    !h31
+    !c31
+    !k32
+    !h32
+    !c32
+    !k33
+    !h33
+    !c33
+    !k34
+    !h34
+    !c34
+    !k35
+    !h35
+    !c35
+    !k36
+    !h36
+    !c36
+    !k37
+    !h37
+    !c37
+    !k38
+    !h38
+    !c38
+    !k39
+    !h39
+    !c39
+    EXPAND VEC_FREE it
+    EXPAND MAP_FREE map
+    br ok -> L_OK, L_BAD
+L_OK:
+    call @sa_print_bytes(&OK, 3)
+    !ok
+    return 0
+L_BAD:
+    call @sa_print_bytes(&BAD, 4)
+    !ok
+    return 1

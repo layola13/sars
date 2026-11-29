@@ -1,0 +1,284 @@
+@import "../../sci/sa_std/io/io.sai"
+@import "../../sci/sa_std/collections/hashmap.sa"
+@import "../../sci/sa_std/collections/vec/vec.sa"
+@import "../../sci/sa_std/alloc/vec.sal"
+@const NL = utf8:"\n"
+
+@const D00 = utf8:"w0000"
+@const D01 = utf8:"w0001"
+@const D02 = utf8:"w0002"
+@const D03 = utf8:"w0003"
+@const D04 = utf8:"w0004"
+@const D05 = utf8:"w0005"
+@const D06 = utf8:"w0006"
+@const D07 = utf8:"w0007"
+@const D08 = utf8:"w0008"
+@const D09 = utf8:"w0009"
+@const D10 = utf8:"w0010"
+@const D11 = utf8:"w0011"
+@const D12 = utf8:"w0012"
+@const D13 = utf8:"w0013"
+@const D14 = utf8:"w0014"
+@const D15 = utf8:"w0015"
+@const D16 = utf8:"w0016"
+@const D17 = utf8:"w0017"
+@const D18 = utf8:"w0018"
+@const D19 = utf8:"w0019"
+@const D20 = utf8:"w0020"
+@const D21 = utf8:"w0021"
+@const D22 = utf8:"w0022"
+@const D23 = utf8:"w0023"
+@const D24 = utf8:"w0024"
+@const D25 = utf8:"w0025"
+@const D26 = utf8:"w0026"
+@const D27 = utf8:"w0027"
+@const D28 = utf8:"w0028"
+@const D29 = utf8:"w0029"
+@const D30 = utf8:"w0030"
+@const D31 = utf8:"w0031"
+@const D32 = utf8:"w0032"
+@const D33 = utf8:"w0033"
+@const D34 = utf8:"w0034"
+@const D35 = utf8:"w0035"
+@const D36 = utf8:"w0036"
+@const D37 = utf8:"w0037"
+@const D38 = utf8:"w0038"
+@const D39 = utf8:"w0039"
+
+@main() -> i32:
+L_ENTRY:
+    EXPAND MAP_NEW map
+    s00 = stack_alloc 24
+    store s00+Vec_ptr, &D00 as ptr
+    store s00+Vec_cap, 5 as u64
+    store s00+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s00, &s00)
+    s01 = stack_alloc 24
+    store s01+Vec_ptr, &D01 as ptr
+    store s01+Vec_cap, 5 as u64
+    store s01+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s01, &s01)
+    s02 = stack_alloc 24
+    store s02+Vec_ptr, &D02 as ptr
+    store s02+Vec_cap, 5 as u64
+    store s02+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s02, &s02)
+    s03 = stack_alloc 24
+    store s03+Vec_ptr, &D03 as ptr
+    store s03+Vec_cap, 5 as u64
+    store s03+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s03, &s03)
+    s04 = stack_alloc 24
+    store s04+Vec_ptr, &D04 as ptr
+    store s04+Vec_cap, 5 as u64
+    store s04+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s04, &s04)
+    s05 = stack_alloc 24
+    store s05+Vec_ptr, &D05 as ptr
+    store s05+Vec_cap, 5 as u64
+    store s05+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s05, &s05)
+    s06 = stack_alloc 24
+    store s06+Vec_ptr, &D06 as ptr
+    store s06+Vec_cap, 5 as u64
+    store s06+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s06, &s06)
+    s07 = stack_alloc 24
+    store s07+Vec_ptr, &D07 as ptr
+    store s07+Vec_cap, 5 as u64
+    store s07+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s07, &s07)
+    s08 = stack_alloc 24
+    store s08+Vec_ptr, &D08 as ptr
+    store s08+Vec_cap, 5 as u64
+    store s08+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s08, &s08)
+    s09 = stack_alloc 24
+    store s09+Vec_ptr, &D09 as ptr
+    store s09+Vec_cap, 5 as u64
+    store s09+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s09, &s09)
+    s10 = stack_alloc 24
+    store s10+Vec_ptr, &D10 as ptr
+    store s10+Vec_cap, 5 as u64
+    store s10+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s10, &s10)
+    s11 = stack_alloc 24
+    store s11+Vec_ptr, &D11 as ptr
+    store s11+Vec_cap, 5 as u64
+    store s11+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s11, &s11)
+    s12 = stack_alloc 24
+    store s12+Vec_ptr, &D12 as ptr
+    store s12+Vec_cap, 5 as u64
+    store s12+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s12, &s12)
+    s13 = stack_alloc 24
+    store s13+Vec_ptr, &D13 as ptr
+    store s13+Vec_cap, 5 as u64
+    store s13+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s13, &s13)
+    s14 = stack_alloc 24
+    store s14+Vec_ptr, &D14 as ptr
+    store s14+Vec_cap, 5 as u64
+    store s14+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s14, &s14)
+    s15 = stack_alloc 24
+    store s15+Vec_ptr, &D15 as ptr
+    store s15+Vec_cap, 5 as u64
+    store s15+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s15, &s15)
+    s16 = stack_alloc 24
+    store s16+Vec_ptr, &D16 as ptr
+    store s16+Vec_cap, 5 as u64
+    store s16+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s16, &s16)
+    s17 = stack_alloc 24
+    store s17+Vec_ptr, &D17 as ptr
+    store s17+Vec_cap, 5 as u64
+    store s17+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s17, &s17)
+    s18 = stack_alloc 24
+    store s18+Vec_ptr, &D18 as ptr
+    store s18+Vec_cap, 5 as u64
+    store s18+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s18, &s18)
+    s19 = stack_alloc 24
+    store s19+Vec_ptr, &D19 as ptr
+    store s19+Vec_cap, 5 as u64
+    store s19+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s19, &s19)
+    s20 = stack_alloc 24
+    store s20+Vec_ptr, &D20 as ptr
+    store s20+Vec_cap, 5 as u64
+    store s20+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s20, &s20)
+    s21 = stack_alloc 24
+    store s21+Vec_ptr, &D21 as ptr
+    store s21+Vec_cap, 5 as u64
+    store s21+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s21, &s21)
+    s22 = stack_alloc 24
+    store s22+Vec_ptr, &D22 as ptr
+    store s22+Vec_cap, 5 as u64
+    store s22+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s22, &s22)
+    s23 = stack_alloc 24
+    store s23+Vec_ptr, &D23 as ptr
+    store s23+Vec_cap, 5 as u64
+    store s23+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s23, &s23)
+    s24 = stack_alloc 24
+    store s24+Vec_ptr, &D24 as ptr
+    store s24+Vec_cap, 5 as u64
+    store s24+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s24, &s24)
+    s25 = stack_alloc 24
+    store s25+Vec_ptr, &D25 as ptr
+    store s25+Vec_cap, 5 as u64
+    store s25+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s25, &s25)
+    s26 = stack_alloc 24
+    store s26+Vec_ptr, &D26 as ptr
+    store s26+Vec_cap, 5 as u64
+    store s26+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s26, &s26)
+    s27 = stack_alloc 24
+    store s27+Vec_ptr, &D27 as ptr
+    store s27+Vec_cap, 5 as u64
+    store s27+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s27, &s27)
+    s28 = stack_alloc 24
+    store s28+Vec_ptr, &D28 as ptr
+    store s28+Vec_cap, 5 as u64
+    store s28+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s28, &s28)
+    s29 = stack_alloc 24
+    store s29+Vec_ptr, &D29 as ptr
+    store s29+Vec_cap, 5 as u64
+    store s29+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s29, &s29)
+    s30 = stack_alloc 24
+    store s30+Vec_ptr, &D30 as ptr
+    store s30+Vec_cap, 5 as u64
+    store s30+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s30, &s30)
+    s31 = stack_alloc 24
+    store s31+Vec_ptr, &D31 as ptr
+    store s31+Vec_cap, 5 as u64
+    store s31+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s31, &s31)
+    s32 = stack_alloc 24
+    store s32+Vec_ptr, &D32 as ptr
+    store s32+Vec_cap, 5 as u64
+    store s32+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s32, &s32)
+    s33 = stack_alloc 24
+    store s33+Vec_ptr, &D33 as ptr
+    store s33+Vec_cap, 5 as u64
+    store s33+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s33, &s33)
+    s34 = stack_alloc 24
+    store s34+Vec_ptr, &D34 as ptr
+    store s34+Vec_cap, 5 as u64
+    store s34+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s34, &s34)
+    s35 = stack_alloc 24
+    store s35+Vec_ptr, &D35 as ptr
+    store s35+Vec_cap, 5 as u64
+    store s35+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s35, &s35)
+    s36 = stack_alloc 24
+    store s36+Vec_ptr, &D36 as ptr
+    store s36+Vec_cap, 5 as u64
+    store s36+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s36, &s36)
+    s37 = stack_alloc 24
+    store s37+Vec_ptr, &D37 as ptr
+    store s37+Vec_cap, 5 as u64
+    store s37+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s37, &s37)
+    s38 = stack_alloc 24
+    store s38+Vec_ptr, &D38 as ptr
+    store s38+Vec_cap, 5 as u64
+    store s38+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s38, &s38)
+    s39 = stack_alloc 24
+    store s39+Vec_ptr, &D39 as ptr
+    store s39+Vec_cap, 5 as u64
+    store s39+Vec_len, 5 as u64
+    call @sa_map_put_str(&map, &s39, &s39)
+    EXPAND MAP_ITER it, map
+    EXPAND VEC_LEN blen, it
+    pairs = shr blen, 1 as u64
+    !blen
+    idxs = stack_alloc 8
+    store idxs+0, 0 as u64
+    jmp L_HEAD
+L_HEAD:
+    ix = load idxs+0 as u64
+    dn = eq ix, pairs
+    br dn -> L_DONE, L_BODY
+L_BODY:
+    EXPAND VEC_GET_UNCHECKED kb, it, ix
+    kp = bitcast kb as ptr
+    kd = load kp+Vec_ptr as ptr
+    kl = load kp+Vec_len as u64
+    call @sa_print_bytes(&kd, kl)
+    call @sa_print_bytes(&NL, 1)
+    ni = add ix, 1
+    store idxs+0, ni as u64
+    !ni
+    !kl
+    !kd
+    !kp
+    !kb
+    !dn
+    !ix
+    jmp L_HEAD
+L_DONE:
+    !pairs
+    EXPAND VEC_FREE it
+    EXPAND MAP_FREE map
+    !dn
+    return 0
