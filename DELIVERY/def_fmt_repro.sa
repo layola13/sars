@@ -1,0 +1,14 @@
+@extern sa_fmt_i64(value: i64, base: u32) -> u64
+@extern sa_fmt_buffer_data(buffer: u64) -> ptr
+@extern sa_fmt_buffer_len(buffer: u64) -> u64
+@extern sa_fmt_buffer_free(buffer: u64) -> i32
+@extern sa_print_bytes(buf: ptr, len: u64) -> void
+
+@main() -> i32:
+L_ENTRY:
+    h = call @sa_fmt_i64(42, 10)
+    p = call @sa_fmt_buffer_data(h)
+    n = call @sa_fmt_buffer_len(h)
+    call @sa_print_bytes(p, n)
+    s = call @sa_fmt_buffer_free(h)
+    return 0

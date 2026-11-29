@@ -353,3 +353,43 @@ static uint8_t sa_ext_path[] = {'/', 's', 't', 'r', 'e', 'a', 'm'};
 static uint8_t sa_ext_hdr[] = {'t', 'e', 'x', 't', '/', 'p', 'l', 'a', 'i', 'n'};
 "#
 }
+
+pub fn fmt_helpers_source() -> &'static str {
+    r#"/* sars fmt host helpers - generated, do not edit */
+#include <stdio.h>
+
+static uint64_t sa_fmt_make(const uint8_t *src, uint64_t n) {
+    return sa_ext_buf_new(src, n);
+}
+static uint64_t sa_fmt_utoa(uint8_t *dst, uint64_t v, unsigned base, int upper) {
+    const char *digits = upper ? "0123456789ABCDEF" : "0123456789abcdef";
+    uint8_t tmp[80];
+    uint64_t n = 0, i;
+    if (v == 0) { dst[0] = (uint8_t)'0'; return 1; }
+    while (v != 0) { tmp[n++] = (uint8_t)digits[v % base]; v /= base; }
+    for (i = 0; i < n; i++) dst[i] = tmp[n - 1 - i];
+    return n;
+}
+static uint64_t sa_fmt_i64_text(uint8_t *dst, int64_t v, uint32_t base, int upper) {
+    unsigned b = (base == 16u || base == 17u) ? 16u : (base == 2u ? 2u : (base == 8u ? 8u : 10u));
+    uint64_t n = 0, u;
+    if (v < 0) { dst[n++] = (uint8_t)'-'; u = (uint64_t)(-(v + 1)) + 1u; }
+    else { u = (uint64_t)v; }
+    return n + sa_fmt_utoa(dst + n, u, b, upper);
+}
+static uint64_t sa_fmt_f64_text(uint8_t *dst, double v, uint32_t precision) {
+    char tmp[512];
+    int n = snprintf(tmp, sizeof(tmp), "%.*f", (int)precision, v);
+    if (n < 0) n = 0;
+    if ((size_t)n > sizeof(tmp)) n = (int)sizeof(tmp);
+    memcpy(dst, tmp, (size_t)n);
+    return (uint64_t)n;
+}
+static int32_t sa_fmt_write_into(const uint8_t *src, uint64_t n, uint8_t *out, uint64_t cap, uint8_t *out_len) {
+    if (out_len != (uint8_t *)0) *(uint64_t *)(void *)out_len = n;
+    if (cap < n) return 9;
+    if (n != 0 && out != (uint8_t *)0) memcpy(out, src, (size_t)n);
+    return 0;
+}
+"#
+}

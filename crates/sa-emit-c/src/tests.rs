@@ -258,6 +258,38 @@ fn emits_staged_extern_shims() {
 }
 
 #[test]
+fn emits_fmt_host_shims() {
+    let mut p = Program::new();
+    for name in [
+        "sa_fmt_i64",
+        "sa_fmt_u64",
+        "sa_fmt_f64",
+        "sa_fmt_bool",
+        "sa_fmt_bytes",
+        "sa_fmt_i64_into",
+        "sa_fmt_u64_into",
+        "sa_fmt_f64_into",
+        "sa_fmt_bool_into",
+        "sa_fmt_bytes_into",
+        "sa_fmt_buffer_data",
+        "sa_fmt_buffer_len",
+        "sa_fmt_buffer_write_to",
+        "sa_fmt_buffer_free",
+    ] {
+        p.externs.push(Signature::new(name));
+    }
+    let c = emit_c(&p, &COptions::default()).unwrap();
+    assert!(c.contains("sa_fmt_i64_text(t, a0, a1"), "{c}");
+    assert!(c.contains("sa_fmt_utoa(t, a0, b"), "{c}");
+    assert!(c.contains("sa_fmt_f64_text(t, a0, a1)"), "{c}");
+    assert!(c.contains("sa_fmt_write_into(t, n, a2, a3, a4)"), "{c}");
+    assert!(c.contains("sa_ext_buf_get(a0)"), "{c}");
+    assert!(c.contains("return sa_fmt_make(t, n);"), "{c}");
+    let fmt_i64 = c.split("sa_ext0_sa_fmt_i64").nth(1).unwrap();
+    assert!(!fmt_i64.split('}').next().unwrap().contains("sa_panic"), "{c}");
+}
+
+#[test]
 fn emits_npm_host_bindings() {
     let mut p = hello_program();
     p.npm_binds.push(NpmBindDecl {
