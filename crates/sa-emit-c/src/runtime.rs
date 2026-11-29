@@ -26,14 +26,22 @@ static uint64_t sa_js_q_tail = 0;
 static uint64_t sa_js_cb = 0;
 static const uint8_t sa_js_user[] = "sars";
 
+/* sa_alloc block layout: 16-byte header before the returned pointer:
+ * [0..8) usable size (rounded to 16), [8..16) magic "SARSALLO".
+ * realloc reads the header to know how much of the old block to copy. */
 static uint8_t *sa_alloc(uint64_t bytes) {{
     size_t n = (size_t)((bytes + 15u) & ~(uint64_t)15u);
+    size_t total;
+    uint8_t *p;
     if (n == 0) n = 16;
+    total = n + 16;
     if (sa_heap_off > sizeof(sa_heap_buf) ||
-        n > sizeof(sa_heap_buf) - sa_heap_off) sa_panic();
-    uint8_t *p = sa_heap_buf + sa_heap_off;
-    sa_heap_off += n;
-    return p;
+        total > sizeof(sa_heap_buf) - sa_heap_off) sa_panic();
+    p = sa_heap_buf + sa_heap_off;
+    sa_heap_off += total;
+    *(uint64_t *)(void *)p = (uint64_t)n;
+    *(uint64_t *)(void *)(p + 8) = 0x4F4C4C4153524153ULL;
+    return p + 16;
 }}
 
 static void sa_print_bytes(const uint8_t *p, uint64_t len) {{

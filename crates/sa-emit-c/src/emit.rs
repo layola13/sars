@@ -1296,7 +1296,13 @@ fn shim_body(name: &str) -> Option<&'static str> {
         "sqlite3_step" => "(void)a0; return 100;",
         "sqlite3_finalize" => "(void)a0; return 0;",
         "memcpy" => "memcpy((void *)a0, (const void *)a1, (size_t)a2); return a0;",
-        "realloc" => "(void)a0; return sa_alloc((uint64_t)a1);",
+        // realloc: true realloc semantics over the bump heap. sa_alloc
+        // prefixes every block with a 16-byte header (usable size +
+        // "SARSALLO" magic); the old size is read from the header and
+        // min(old, new) bytes are copied to a fresh block. NULL old
+        // pointer just allocates. Free is a no-op: the bump heap never
+        // reclaims, so the old block is abandoned, not freed.
+        "realloc" => "{ uint8_t *sa_o = (uint8_t *)a0; uint64_t sa_n = (uint64_t)a1; uint8_t *sa_p; uint64_t sa_old; if (sa_o == (uint8_t *)0) return sa_alloc(sa_n); if (*(uint64_t *)(void *)(sa_o - 8) != 0x4F4C4C4153524153ULL) sa_panic(); sa_old = *(uint64_t *)(void *)(sa_o - 16); if (sa_old > sa_n) sa_old = sa_n; sa_p = sa_alloc(sa_n); if (sa_old != 0) memcpy(sa_p, sa_o, (size_t)sa_old); return sa_p; }",
         "sa_mem_free" => "(void)a0;",
         "sa_http_client_new" => {
             "(void)a0; *(uint8_t **)(void *)a1 = SA_EXT_PTR(sa_ext_obj_new((uint8_t *)0, 0)); return 0;"
