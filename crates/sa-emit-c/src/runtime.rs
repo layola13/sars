@@ -5,6 +5,8 @@ pub fn runtime_source(heap_size: usize) -> String {
 #include <stddef.h>
 #include <unistd.h>
 #include <stdlib.h>
+#include <stdio.h>
+#include <errno.h>
 
 #define sa_ok_val(v) (v)
 #define sa_ok_none() 0
@@ -121,6 +123,13 @@ static uint64_t sa_ext_buf_new(const uint8_t *src, uint64_t n) {
 static sa_ext_buf *sa_ext_buf_get(uint64_t h) {
     if (h == 0 || h >= 64) return (sa_ext_buf *)0;
     return &sa_ext_bufs[(size_t)h];
+}
+static uint64_t sa_ext_buf_take(uint8_t *p, uint64_t n) {
+    uint64_t id = sa_ext_buf_next++;
+    if (id == 0 || id >= 64) sa_panic();
+    sa_ext_bufs[(size_t)id].p = p;
+    sa_ext_bufs[(size_t)id].n = n;
+    return id;
 }
 
 typedef struct {
@@ -349,6 +358,117 @@ static uint64_t sa_mp_content_type(sa_mp_rec *r, uint8_t *out, uint64_t cap, uin
     memcpy(out + sizeof(pre), r->boundary, (size_t)r->boundary_len);
     return 0;
 }
+/* ---- sa_std fs host bindings (DEF-sars-fs-host-stub) ----
+ * Whole-file reads backed by real host file IO. Status codes mirror
+ * sci sa_std consts: 0 ok, 1 invalid argument, 3 not found,
+ * 5 no memory, 6 io error, 9 truncated (file exceeds max_bytes),
+ * 10 permission denied. Handles are sa_ext_buf ids shared with the
+ * compress/multipart buffer family; data/len/free reuse that table.
+ * Paths are CWD-relative (fopen), as in sci (sio.cwd()). Paths of
+ * 4096 bytes or more are rejected (1) rather than truncated. */
+static int32_t sa_fs_open_cpath(const uint8_t *path, uint64_t path_len, const char *mode, FILE **out) {
+    char cpath[4096];
+    *out = (FILE *)0;
+    if (path == (const uint8_t *)0 || path_len >= 4096) return 1;
+    memcpy(cpath, path, (size_t)path_len);
+    cpath[path_len] = 0;
+    *out = fopen(cpath, mode);
+    if (*out == (FILE *)0) {
+        if (errno == ENOENT) return 3;
+        if (errno == EACCES) return 10;
+        return 6;
+    }
+    return 0;
+}
+
+static int32_t sa_fs_read_whole(const uint8_t *path, uint64_t path_len, uint64_t max_bytes, uint8_t **out_buf, uint64_t *out_len) {
+    FILE *f;
+    uint8_t tmp[65536];
+    uint8_t *buf = (uint8_t *)0;
+    uint64_t cap = 0, n = 0;
+    int32_t st;
+    *out_buf = (uint8_t *)0;
+    *out_len = 0;
+    st = sa_fs_open_cpath(path, path_len, "rb", &f);
+    if (st != 0) return st;
+    while (1) {
+        size_t got = fread(tmp, 1, sizeof(tmp), f);
+        if (got != 0) {
+            uint64_t nn = n + (uint64_t)got;
+            uint8_t *nb;
+            if (nn > max_bytes) { free(buf); fclose(f); return 9; }
+            if (nn > cap) {
+                uint64_t ncap = cap == 0 ? 65536 : cap;
+                while (ncap < nn) {
+                    if (ncap > (uint64_t)-1 / 2) { ncap = nn; break; }
+                    ncap *= 2;
+                }
+                nb = (uint8_t *)realloc(buf, (size_t)ncap);
+                if (nb == (uint8_t *)0) { free(buf); fclose(f); return 5; }
+                buf = nb;
+                cap = ncap;
+            }
+            memcpy(buf + n, tmp, got);
+            n = nn;
+        }
+        if (got < sizeof(tmp)) {
+            if (ferror(f)) { free(buf); fclose(f); return 6; }
+            break;
+        }
+    }
+    fclose(f);
+    *out_buf = buf;
+    *out_len = n;
+    return 0;
+}
+
+static int sa_fs_utf8_valid(const uint8_t *p, uint64_t n) {
+    uint64_t i = 0;
+    while (i < n) {
+        uint8_t c = p[i];
+        uint64_t extra;
+        uint32_t cp, min;
+        if (c < 0x80) { i++; continue; }
+        else if ((c & 0xE0) == 0xC0) { extra = 1; cp = c & 0x1F; min = 0x80; }
+        else if ((c & 0xF0) == 0xE0) { extra = 2; cp = c & 0x0F; min = 0x800; }
+        else if ((c & 0xF8) == 0xF0) { extra = 3; cp = c & 0x07; min = 0x10000; }
+        else return 0;
+        if (i + extra >= n) return 0;
+        {
+            uint64_t j;
+            for (j = 1; j <= extra; j++) {
+                uint8_t cc = p[i + j];
+                if ((cc & 0xC0) != 0x80) return 0;
+                cp = (cp << 6) | (uint32_t)(cc & 0x3F);
+            }
+        }
+        if (cp < min || cp > 0x10FFFF || (cp >= 0xD800 && cp <= 0xDFFF)) return 0;
+        i += extra + 1;
+    }
+    return 1;
+}
+
+static void sa_fs_b64_encode(const uint8_t *src, uint64_t n, uint8_t *dst) {
+    static const char tab[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    uint64_t i = 0, o = 0;
+    while (i + 3 <= n) {
+        uint32_t v = ((uint32_t)src[i] << 16) | ((uint32_t)src[i + 1] << 8) | (uint32_t)src[i + 2];
+        dst[o++] = (uint8_t)tab[(v >> 18) & 63];
+        dst[o++] = (uint8_t)tab[(v >> 12) & 63];
+        dst[o++] = (uint8_t)tab[(v >> 6) & 63];
+        dst[o++] = (uint8_t)tab[v & 63];
+        i += 3;
+    }
+    if (i < n) {
+        uint32_t v = (uint32_t)src[i] << 16;
+        if (i + 1 < n) v |= (uint32_t)src[i + 1] << 8;
+        dst[o++] = (uint8_t)tab[(v >> 18) & 63];
+        dst[o++] = (uint8_t)tab[(v >> 12) & 63];
+        dst[o++] = (uint8_t)((i + 1 < n) ? tab[(v >> 6) & 63] : '=');
+        dst[o++] = (uint8_t)'=';
+    }
+}
+
 static uint8_t sa_ext_path[] = {'/', 's', 't', 'r', 'e', 'a', 'm'};
 static uint8_t sa_ext_hdr[] = {'t', 'e', 'x', 't', '/', 'p', 'l', 'a', 'i', 'n'};
 "#

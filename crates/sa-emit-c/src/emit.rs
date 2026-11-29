@@ -1366,6 +1366,13 @@ fn shim_body(name: &str) -> Option<&'static str> {
             "sa_ext_buf *b = sa_ext_buf_get(a0); return b == (sa_ext_buf *)0 ? 0 : b->n;"
         }
         "sa_std_compress_buffer_free" => "return (int32_t)sa_ext_buf_drop(a0);",
+        "sa_std_fs_read_file" => "{ uint8_t *sa_b = (uint8_t *)0; uint64_t sa_n = 0; int32_t sa_st; if (a3 == (uint8_t *)0) return 1; *(uint64_t *)(void *)a3 = 0; sa_st = (int32_t)sa_fs_read_whole(a0, a1, a2, &sa_b, &sa_n); if (sa_st != 0) return sa_st; *(uint64_t *)(void *)a3 = sa_ext_buf_new(sa_b, sa_n); free(sa_b); return 0; }",
+        "sa_std_fs_read_to_string" => "{ uint8_t *sa_b = (uint8_t *)0; uint64_t sa_n = 0; int32_t sa_st; if (a3 == (uint8_t *)0) return 1; *(uint64_t *)(void *)a3 = 0; sa_st = (int32_t)sa_fs_read_whole(a0, a1, a2, &sa_b, &sa_n); if (sa_st != 0) return sa_st; if (!sa_fs_utf8_valid(sa_b, sa_n)) { free(sa_b); return 1; } *(uint64_t *)(void *)a3 = sa_ext_buf_new(sa_b, sa_n); free(sa_b); return 0; }",
+        "sa_std_fs_read_file_base64" => "{ uint8_t *sa_b = (uint8_t *)0; uint64_t sa_n = 0; uint64_t sa_el; uint8_t *sa_e; int32_t sa_st; if (a3 == (uint8_t *)0) return 1; *(uint64_t *)(void *)a3 = 0; sa_st = (int32_t)sa_fs_read_whole(a0, a1, a2, &sa_b, &sa_n); if (sa_st != 0) return sa_st; sa_el = ((sa_n + 2) / 3) * 4; sa_e = sa_alloc(sa_el == 0 ? 1 : sa_el); sa_fs_b64_encode(sa_b, sa_n, sa_e); free(sa_b); *(uint64_t *)(void *)a3 = sa_ext_buf_take(sa_e, sa_el); return 0; }",
+        "sa_fs_read_buffer_data" => "sa_ext_buf *b = sa_ext_buf_get(a0); return b == (sa_ext_buf *)0 ? (uint8_t *)0 : b->p;",
+        "sa_fs_read_buffer_len" => "sa_ext_buf *b = sa_ext_buf_get(a0); return b == (sa_ext_buf *)0 ? 0 : b->n;",
+        "sa_fs_read_buffer_free" => "return (int32_t)sa_ext_buf_drop(a0);",
+        "sa_fs_write_file" => "{ FILE *sa_f; int32_t sa_st; size_t sa_w; if (a2 == (uint8_t *)0 && a3 != 0) return 1; sa_st = sa_fs_open_cpath(a0, a1, \"wb\", &sa_f); if (sa_st != 0) return sa_st; sa_w = a3 == 0 ? 0 : fwrite(a2, 1, (size_t)a3, sa_f); if (sa_w != (size_t)a3) { fclose(sa_f); return 6; } if (fclose(sa_f) != 0) return 6; return 0; }",
         "sa_std_multipart_parse" => {
             "uint64_t id = sa_mp_new(1); sa_mp_rec *r = sa_mp_get(id); sa_mp_set_boundary(r, a2, a3); sa_mp_parse_into(r, a0, a1); *(uint64_t *)(void *)a4 = id; return 0;"
         }
