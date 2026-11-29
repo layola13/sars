@@ -354,6 +354,8 @@ mod tests {
             func_name: "main",
             signature: &program.functions[0].sig,
             atomics: &mut HashMap::new(),
+            fatal_terminated: false,
+            interior_parents: None,
         };
         check_static_bounds::<crate::state::FnState>(&program.functions[0], &mut ctx);
         sink.errors
@@ -431,6 +433,8 @@ mod tests {
             func_name: "main",
             signature: &program.functions[0].sig,
             atomics: &mut HashMap::new(),
+            fatal_terminated: false,
+            interior_parents: None,
         };
         crate::bounds::check_overlapping_borrows::<crate::state::FnState>(
             &program.functions[0],
@@ -541,6 +545,8 @@ mod tests {
             func_name: "main",
             signature: &program.functions[0].sig,
             atomics: &mut HashMap::new(),
+            fatal_terminated: false,
+            interior_parents: None,
         };
         crate::bounds::check_shared_borrow_writes::<crate::state::FnState>(
             &program.functions[0],

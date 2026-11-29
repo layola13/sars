@@ -14,6 +14,15 @@ pub struct RuleCtx<'a> {
     pub func_name: &'a str,
     pub signature: &'a Signature,
     pub atomics: &'a mut HashMap<String, u8>,
+    /// B9 batch D (b): sci `vb.fatal_terminated` still set at the
+    /// function-end exit scan — the function's last block in source
+    /// order contains a panic (the flag clears at every label and no
+    /// label follows the last block). Precomputed by check_function.
+    pub fatal_terminated: bool,
+    /// B9 batch D (c): static interior-pointer parentage (child ->
+    /// parent), mirroring sci's attachInteriorChild links.
+    /// Precomputed by check_function; None for auxiliary passes.
+    pub interior_parents: Option<&'a HashMap<String, String>>,
 }
 
 impl<'a> RuleCtx<'a> {
@@ -248,6 +257,14 @@ fn add_borrow<S: RegStateBackend>(
     loc: &SourceLoc,
 ) {
     if is_constant(ctx, op) && !mutable {
+        // B9 batch D (e): sci seeds @const symbols as registers, so a
+        // borrow of a constant records its origin like any other borrow
+        // and the exit scan exempts the view via the origin's const
+        // flag (#4). Record the origin link even though the constant
+        // itself needs no borrow bookkeeping.
+        if let (Some(dest), Operand::Reg(name)) = (view, op) {
+            state.borrow_origin_insert(dest, name);
+        }
         return;
     }
     let name = match op {
@@ -662,6 +679,16 @@ fn check_leaks_with<S: RegStateBackend>(
     if !ctx.opts.check_leaks {
         return;
     }
+    // B9 batch D (b): when the function's last block contains a panic,
+    // sci's fatal_terminated is still set at the single function-end
+    // scan and the scan is skipped whole (verify_body.zig guards the
+    // scan with `!vb.fatal_terminated`). Only the exit scan
+    // (MemoryLeak) is suppressed; mid-function early-return scans at
+    // `?` run before the panic block is reached in sci's stream order.
+    if trap == Trap::MemoryLeak && ctx.fatal_terminated {
+        return;
+    }
+    let interior_parents = ctx.interior_parents;
     let mut leaked: Vec<String> = state
         .regs_snapshot()
         .iter()
@@ -711,6 +738,26 @@ fn check_leaks_with<S: RegStateBackend>(
             }
             if state.is_consumed_in_function(name) {
                 return false; // #7 consumed inside the function
+            }
+            // B9 batch D (c): sci links a pointer derived from a
+            // borrow-lifetime source under its parent
+            // (attachInteriorChild); consuming the parent consumes the
+            // whole interior tree (consumeInteriorValue). Walk the
+            // static parent chain: an ancestor consumed anywhere in
+            // this function takes this pointer with it.
+            if let Some(parents) = interior_parents {
+                let mut cursor = name.as_str();
+                for _ in 0..64 {
+                    match parents.get(cursor) {
+                        Some(parent) => {
+                            if state.is_consumed_in_function(parent) {
+                                return false;
+                            }
+                            cursor = parent.as_str();
+                        }
+                        None => break,
+                    }
+                }
             }
             mask & bit::ACTIVE != 0 // #8 owned-active remainder leaks
         })

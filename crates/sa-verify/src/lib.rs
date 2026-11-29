@@ -12,8 +12,12 @@ pub mod state;
 #[cfg(test)]
 mod tests;
 
-use sa_ir::{CapPrefix, Diagnostic, Function, Program, SourceLoc, Trap};
+use sa_ir::{
+    CapPrefix, Diagnostic, Function, Instruction, InstructionKind, Operand, PrimType, Program,
+    SourceLoc, Trap,
+};
 use std::collections::HashMap;
+use std::collections::HashSet;
 use std::collections::VecDeque;
 
 use regstate::CapabilityState;
@@ -116,6 +120,113 @@ fn initial_state<S: RegStateBackend>(function: &Function) -> S {
     state
 }
 
+/// B9 batch D (a): sci `computeFunctionConsumedRegs` is a purely
+/// syntactic whole-body pre-scan: a register appearing as the operand
+/// of a move/release, as an assign source, as a return / try /
+/// early-return value, or as a move-prefixed call argument ANYWHERE in
+/// the body counts as consumed-in-function, regardless of control
+/// flow. Batch A recorded the set only along executed transfer paths,
+/// so a register consumed on one branch and merely live at another
+/// branch's return was reported (rosetta 09 state, 46 opt, 179
+/// lhs/rhs, 81 idx). Seed the set syntactically at function entry.
+fn seed_consumed_in_function<S: RegStateBackend>(function: &Function, state: &mut S) {
+    fn mark<S: RegStateBackend>(state: &mut S, op: &Operand) {
+        if let Operand::Reg(name) = op {
+            state.consumed_mark(name);
+        }
+    }
+    for block in &function.blocks {
+        for ins in &block.instrs {
+            match &ins.kind {
+                InstructionKind::Move { src } => mark(state, src),
+                InstructionKind::Release { reg } => state.consumed_mark(reg),
+                InstructionKind::Assign { src } => mark(state, src),
+                InstructionKind::Try { src } => mark(state, src),
+                InstructionKind::Return { value } | InstructionKind::EarlyReturn { value } => {
+                    if let Some(op) = value {
+                        mark(state, op);
+                    }
+                }
+                InstructionKind::Call { args, .. } | InstructionKind::CallIndirect { args, .. } => {
+                    for arg in args {
+                        if arg.cap == CapPrefix::Move {
+                            mark(state, &arg.value);
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+}
+
+/// B9 batch D (b): sci's `fatal_terminated` is set by a panic-ending
+/// block and cleared at the next label; it survives to the
+/// function-end exit scan exactly when the function's LAST block in
+/// source order contains a panic.
+fn function_fatal_terminated(function: &Function) -> bool {
+    function
+        .blocks
+        .last()
+        .map(|block| {
+            block
+                .instrs
+                .iter()
+                .any(|ins| matches!(ins.kind, InstructionKind::Panic { .. }))
+        })
+        .unwrap_or(false)
+}
+
+/// B9 batch D (c): static interior-pointer parentage, mirroring sci's
+/// attachInteriorChild (armPtrAdd / armLoad / armTake): a ptr_add, a
+/// pointer-typed load, or a take whose source is borrow-derived (a
+/// borrow parameter, a borrow view, or an interior pointer itself)
+/// links its result under the source. First definition wins.
+fn compute_interior_parents(function: &Function) -> HashMap<String, String> {
+    fn link(
+        parents: &mut HashMap<String, String>,
+        derived: &mut HashSet<String>,
+        ins: &Instruction,
+        base: &Operand,
+    ) {
+        if let Operand::Reg(name) = base {
+            if derived.contains(name) {
+                for dest in ins.all_dests() {
+                    parents
+                        .entry(dest.to_string())
+                        .or_insert_with(|| name.clone());
+                    derived.insert(dest.to_string());
+                }
+            }
+        }
+    }
+    let mut derived: HashSet<String> = HashSet::new();
+    for param in &function.sig.params {
+        if param.cap == CapPrefix::Borrow {
+            derived.insert(param.name.clone());
+        }
+    }
+    let mut parents: HashMap<String, String> = HashMap::new();
+    for block in &function.blocks {
+        for ins in &block.instrs {
+            match &ins.kind {
+                InstructionKind::Borrow { .. } | InstructionKind::AssumeBorrow { .. } => {
+                    for dest in ins.all_dests() {
+                        derived.insert(dest.to_string());
+                    }
+                }
+                InstructionKind::PtrAdd { base, .. } => link(&mut parents, &mut derived, ins, base),
+                InstructionKind::Load { addr } if ins.ty == Some(PrimType::Ptr) => {
+                    link(&mut parents, &mut derived, ins, &addr.base)
+                }
+                InstructionKind::Take { addr } => link(&mut parents, &mut derived, ins, &addr.base),
+                _ => {}
+            }
+        }
+    }
+    parents
+}
+
 fn phi_warning(
     function: &Function,
     conflicts: Vec<(String, RegState, RegState)>,
@@ -174,6 +285,20 @@ fn check_function<S: RegStateBackend>(function: &Function, program: &Program, op
 
     let mut in_states: Vec<Option<S>> = vec![None; cfg.successors.len()];
     in_states[0] = Some(initial_state::<S>(function));
+    // B9 batch D: seed the function-level facts sci computes around its
+    // linear scan — the syntactic consumed set (a) and the @const flag
+    // seed (sci collect_metadata seeds const registers with the const
+    // flag; sars keeps consts out of the register file, so seed the
+    // side table the exit scan reads through borrow origins (e)) —
+    // plus the per-function scan facts (b)/(c) handed to each RuleCtx.
+    if let Some(state0) = in_states[0].as_mut() {
+        seed_consumed_in_function(function, state0);
+        for constant in &program.consts {
+            state0.flag_set(&constant.name, reg_flag::CONST_DATA);
+        }
+    }
+    let fatal_terminated = function_fatal_terminated(function);
+    let interior_parents = compute_interior_parents(function);
     let mut worklist = VecDeque::new();
     worklist.push_back(0usize);
     let mut atomics: HashMap<String, u8> = HashMap::new();
@@ -196,6 +321,8 @@ fn check_function<S: RegStateBackend>(function: &Function, program: &Program, op
                 func_name: function.name(),
                 signature: &function.sig,
                 atomics: &mut atomics,
+                fatal_terminated,
+                interior_parents: Some(&interior_parents),
             };
             rules::transfer(instruction, &mut state, &mut context);
         }
@@ -236,6 +363,8 @@ fn run_static_bounds(function: &Function, program: &Program, opts: &VerifyOption
         func_name: function.name(),
         signature: &function.sig,
         atomics: &mut HashMap::new(),
+        fatal_terminated: false,
+        interior_parents: None,
     };
     bounds::check_static_bounds::<FnState>(function, &mut context);
     bounds::check_overlapping_borrows::<FnState>(function, &mut context);

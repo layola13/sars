@@ -188,11 +188,37 @@ impl FnState {
         // B9 batch A (design 9.3): flags join by intersection — a bit
         // survives a merge only when both incoming paths carry it, so a
         // branch disagreement can never manufacture an exemption.
-        let mut flag_keys: Vec<&String> = self.flags.keys().chain(other.flags.keys()).collect();
+        // B9 batch D: intersection applies only when the register is
+        // present on BOTH paths. A register defined on a single path
+        // (e.g. a stack_alloc inside one branch) has no counterpart to
+        // disagree with; reading its missing side as 0 erased the byte
+        // (rosetta 81: move_off_slot lost its STACK flag at the join of
+        // its defining branch with a path that never defined it).
+        // Presence = an entry in regs, masks, or flags on that side.
+        let mut flag_keys: Vec<&String> = self
+            .flags
+            .keys()
+            .chain(other.flags.keys())
+            .chain(self.regs.keys())
+            .chain(other.regs.keys())
+            .chain(self.masks.keys())
+            .chain(other.masks.keys())
+            .collect();
         flag_keys.sort();
         flag_keys.dedup();
         for key in flag_keys {
-            let joined = self.flag_get(key) & other.flag_get(key);
+            let in_self = self.regs.contains_key(key)
+                || self.masks.contains_key(key)
+                || self.flags.contains_key(key);
+            let in_other = other.regs.contains_key(key)
+                || other.masks.contains_key(key)
+                || other.flags.contains_key(key);
+            let joined = match (in_self, in_other) {
+                (true, true) => self.flag_get(key) & other.flag_get(key),
+                (true, false) => self.flag_get(key),
+                (false, true) => other.flag_get(key),
+                (false, false) => 0,
+            };
             if joined != 0 {
                 out.flags.insert(key.clone(), joined);
             }

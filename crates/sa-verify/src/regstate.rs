@@ -237,8 +237,15 @@ impl CapabilityState {
         let borrow_param = left.map(CapEntry::borrow_param).unwrap_or(false)
             || right.map(CapEntry::borrow_param).unwrap_or(false);
         // B9 batch A (design 9.3): the sci flags byte joins by intersection.
-        let reg_flags = left.map(|e| e.reg_flags).unwrap_or(0)
-            & right.map(|e| e.reg_flags).unwrap_or(0);
+        // B9 batch D: a register present on only one incoming path keeps
+        // that path's byte (no counterpart to intersect with); see
+        // FnState::merge for the same calibration.
+        let reg_flags = match (left, right) {
+            (Some(l), Some(r)) => l.reg_flags & r.reg_flags,
+            (Some(l), None) => l.reg_flags,
+            (None, Some(r)) => r.reg_flags,
+            (None, None) => 0,
+        };
         if fallible.is_some() || origin.is_some() || base.is_some() || escaped || borrow_param || reg_flags != 0 {
             let merged_entry = ensure(&mut entry);
             merged_entry.set_fallible(fallible);
