@@ -20,7 +20,7 @@ impl Default for COptions {
             debug: false,
             optimize: true,
             target: None,
-            heap_size: 1 << 24,
+            heap_size: 1 << 28,
         }
     }
 }

@@ -371,3 +371,9 @@ fn rejects_cross_target() {
     let errs = emit_c(&hello_program(), &opts).unwrap_err();
     assert!(errs.iter().any(|d| d.trap == Trap::UnsupportedInstruction));
 }
+
+#[test]
+fn default_heap_avoids_silent_oom_on_map_workloads() {
+    let c = emit_c(&hello_program(), &COptions::default()).unwrap();
+    assert!(c.contains("static uint8_t sa_heap_buf[268435456];"));
+}

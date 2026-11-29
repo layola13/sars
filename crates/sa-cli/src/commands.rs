@@ -234,6 +234,18 @@ fn build_wasm(file: &str, out: Option<String>, entry: Option<String>) -> i32 {
     }
 }
 
+fn build_exe_heap_size() -> usize {
+    const DEFAULT: usize = 1 << 28;
+    match std::env::var("SARSA_HEAP_SIZE") {
+        Ok(value) => value
+            .parse::<usize>()
+            .ok()
+            .filter(|n| *n >= (1 << 20) && *n <= (1 << 32))
+            .unwrap_or(DEFAULT),
+        Err(_) => DEFAULT,
+    }
+}
+
 fn build_exe(
     file: &str,
     out: Option<String>,
@@ -263,7 +275,7 @@ fn build_exe(
         debug,
         optimize,
         target,
-        heap_size: 1 << 24,
+        heap_size: build_exe_heap_size(),
     };
     let source = match sa_emit_c::emit_c(&compilation.program, &opts) {
         Ok(source) => source,
