@@ -1,0 +1,37 @@
+@import "collections/hashmap/hashmap.sa"
+@import "io/print.sai"
+
+@const OK = utf8:"len=8\n"
+@const BAD = utf8:"len!=8\n"
+
+@main() -> i32:
+L_ENTRY:
+    m = call @sa_map_new()
+    keys = alloc 128
+    vals = alloc 128
+    i = 0 as i64
+L_LOOP:
+    c = slt i, 8
+    br c -> L_BODY, L_DONE
+L_BODY:
+    off = mul i, 8
+    k = ptr_add keys, off
+    v = ptr_add vals, off
+    store k+0, i as i64
+    vv = mul i, 100
+    store v+0, vv as i64
+    call @sa_map_put(&m, &k, &v)
+    i = add i, 1
+    jmp L_LOOP
+L_DONE:
+    len = call @sa_map_len(&m)
+    ok = eq len, 8
+    !keys
+    !vals
+    br ok -> L_OK, L_BAD
+L_OK:
+    call @sa_print_bytes(&OK, 6)
+    return 0
+L_BAD:
+    call @sa_print_bytes(&BAD, 7)
+    return 1
