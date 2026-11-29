@@ -339,3 +339,45 @@ fn rejects_cross_target() {
     let errs = emit_c(&hello_program(), &opts).unwrap_err();
     assert!(errs.iter().any(|d| d.trap == Trap::UnsupportedInstruction));
 }
+
+fn fs_extern(name: &str, ret: PrimType, ptr_params: usize, u64_params: usize) -> sa_ir::Signature {
+    let mut sig = Signature::new(name);
+    for i in 0..ptr_params {
+        sig.params.push(ParamSpec::new(
+            format!("p{i}").as_str(),
+            PrimType::Ptr,
+            CapPrefix::Borrow,
+        ));
+    }
+    for i in 0..u64_params {
+        sig.params.push(ParamSpec::new(
+            format!("n{i}").as_str(),
+            PrimType::U64,
+            CapPrefix::ByValue,
+        ));
+    }
+    sig.return_ty = ret;
+    sig
+}
+
+#[test]
+fn emits_fs_host_shims() {
+    // DEF-sars-fs-host-stub: whole-file read family must emit real host
+    // bindings (fopen/read via sa_fs_read_whole), not the sa_panic stub
+    // that unknown externs get; buffer data/len/free reuse sa_ext_buf.
+    let mut p = Program::new();
+    p.externs.push(fs_extern("sa_std_fs_read_file", PrimType::I32, 2, 2));
+    p.externs.push(fs_extern("sa_std_fs_read_to_string", PrimType::I32, 2, 2));
+    p.externs.push(fs_extern("sa_std_fs_read_file_base64", PrimType::I32, 2, 2));
+    p.externs.push(fs_extern("sa_fs_read_buffer_data", PrimType::Ptr, 0, 1));
+    p.externs.push(fs_extern("sa_fs_read_buffer_len", PrimType::U64, 0, 1));
+    p.externs.push(fs_extern("sa_fs_read_buffer_free", PrimType::I32, 0, 1));
+    p.externs.push(fs_extern("sa_fs_write_file", PrimType::I32, 2, 2));
+    let c = emit_c(&p, &COptions::default()).unwrap();
+    assert!(c.contains("sa_fs_read_whole(a0, a1, a2, &sa_b, &sa_n)"), "{c}");
+    assert!(c.contains("sa_fs_utf8_valid(sa_b, sa_n)"), "{c}");
+    assert!(c.contains("sa_fs_b64_encode(sa_b, sa_n, sa_e)"), "{c}");
+    assert!(c.contains("sa_ext_buf_get(a0); return b =="), "{c}");
+    assert!(c.contains("return (int32_t)sa_ext_buf_drop(a0);"), "{c}");
+    assert!(c.contains("sa_fs_open_cpath(a0, a1, \"wb\", &sa_f)"), "{c}");
+}
