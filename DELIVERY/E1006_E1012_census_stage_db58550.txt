@@ -1,0 +1,10 @@
+========================================================================
+sars HEAD db58550 - dual-track check census (stage 1: raw run)
+========================================================================
+binary      : /content/sa_all/sars/target/release/sars
+binary sha256: 7739a924b6186ecb85b94a6783fa5cc42dc224e37ef69ed4dc4cbf5e45d72dff
+baseline    : /tmp/sars_check_dual_new.json (3b0ff17f name set, 968 names)
+new raw     : /tmp/sars_check_dual_db58550.json (968 names)
+name-set identical to baseline: True
+baseline classes: {('pass', 'pass'): 926, ('reject', 'reject'): 42}
+new classes     : {('pass', 'pass'): 926, ('reject', 'reject'): 42}
