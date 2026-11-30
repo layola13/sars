@@ -58,6 +58,51 @@ pub fn join_masks(left: u16, right: u16) -> (u16, Option<MergeTrap>) {
     (left | right, Some(MergeTrap::Divergence))
 }
 
+/// Port of sci's phi-join compatibility rules from
+/// `const_trap.zig::mergeJoinMask` and `snapshotStatesCompatible`.
+///
+/// Sci relaxes the join lattice for capability-mask pairs that carry no
+/// ownership conflict: uninitialized/consumed, active/uninitialized,
+/// (active|borrow-view)/uninitialized, active/untracked and
+/// uninitialized/untracked. A pair that does not match one of those
+/// exemptions is compatible only when its intersection still carries a core
+/// capability bit. The A2 verifier previously had no counterpart and treated
+/// every disagreement as a hard `PhiStateConflict`.
+pub fn phi_join_masks_compatible(left: u16, right: u16) -> bool {
+    if left == right {
+        return true;
+    }
+    let uninit = bit::UNINITIALIZED;
+    let active = bit::ACTIVE;
+    let consumed = bit::CONSUMED;
+    let untracked = bit::UNTRACKED;
+    let borrow_active = bit::ACTIVE | bit::BORROW_VIEW;
+    if (left == uninit && right == consumed) || (right == uninit && left == consumed) {
+        return true;
+    }
+    if (left == uninit && right == active) || (right == uninit && left == active) {
+        return true;
+    }
+    if (left == uninit && right == borrow_active) || (right == uninit && left == borrow_active) {
+        return true;
+    }
+    if (left == active && right == untracked) || (right == active && left == untracked) {
+        return true;
+    }
+    if (left == uninit && right == untracked) || (right == uninit && left == untracked) {
+        return true;
+    }
+    let core_mask = bit::ACTIVE
+        | bit::LOCKED_READ
+        | bit::LOCKED_MUT
+        | bit::CONSUMED
+        | bit::UNTRACKED
+        | bit::FALLIBLE
+        | bit::IMMUTABLE
+        | bit::INTERIOR_PTR;
+    (left & right) & core_mask != 0
+}
+
 pub fn merge_snapshots(left: &MaskSnapshot, right: &MaskSnapshot) -> (MaskSnapshot, Vec<MergeConflict>) {
     let len = left.masks.len().min(right.masks.len());
     let mut joined = MaskSnapshot {

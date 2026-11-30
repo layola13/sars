@@ -466,7 +466,15 @@ pub(crate) fn parse_call_args(tokens: &[Token]) -> Vec<sa_ir::CallArg> {
             let value = if rest.is_empty() {
                 sa_ir::Operand::Undef
             } else {
-                sa_ir::Operand::parse(&join(rest))
+                // A typed literal inside a call argument list (e.g. the
+                // `0 as ptr` mmap address in sa_std/growvec.sa) keeps its
+                // `as <type>` suffix inside the parentheses, where the
+                // instruction-level `take_type_suffix` cannot see it. Strip
+                // it per argument so the literal parses as a value instead
+                // of an undeclared register.
+                let mut arg_tokens = rest.to_vec();
+                take_type_suffix(&mut arg_tokens);
+                sa_ir::Operand::parse(&join(&arg_tokens))
             };
             sa_ir::CallArg::new(cap, value)
         })

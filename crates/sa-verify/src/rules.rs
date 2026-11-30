@@ -243,7 +243,16 @@ fn is_scalar_operand<S: RegStateBackend>(_ctx: &RuleCtx, state: &S, op: &Operand
 
 fn consume_assign<S: RegStateBackend>(ctx: &mut RuleCtx, state: &mut S, op: &Operand, loc: &SourceLoc) {
     if let Operand::Reg(name) = op {
-        if matches!(state.state_of(name), RegState::Owned { kind: RegKind::Param }) {
+        // sci `consumeSourceValueCtx` exempts raw-pointer registers from
+        // consumption (`regFlagRawPointer` -> early return). A raw `*ptr`
+        // parameter keeps being readable after a `let b = p` clone (rosetta
+        // 186); an owned `^ptr` parameter has no such flag and is consumed
+        // by the assign, like every other non-raw register (sci armAssign).
+        // Treating every parameter as raw left a live-vs-consumed mismatch
+        // at phi joins of Vec/GrowVec async-style loops (r1394).
+        if matches!(state.state_of(name), RegState::Owned { kind: RegKind::Param })
+            && state.flag_get(name) & reg_flag::RAW_PTR != 0
+        {
             read_operand(ctx, op, state, loc);
             return;
         }

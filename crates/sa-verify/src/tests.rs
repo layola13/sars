@@ -379,6 +379,62 @@ fn consumed_on_one_path_is_a_phi_error() {
 }
 
 #[test]
+fn ephemeral_scalar_consumed_on_one_path_is_a_compatible_phi_join() {
+    let mut source = function(
+        "main",
+        vec![
+            block(
+                "L_entry",
+                vec![
+                    ins(InstructionKind::Alloc { size: Operand::Int(8) }, 2).with_dest("p"),
+                    ins(
+                        InstructionKind::Load {
+                            addr: sa_ir::Address::new(Operand::reg("p"), 0),
+                        },
+                        3,
+                    )
+                    .with_dest("tag"),
+                    ins(
+                        InstructionKind::Br {
+                            cond: Operand::reg("c"),
+                            then_label: "L_left".into(),
+                            else_label: "L_right".into(),
+                        },
+                        4,
+                    ),
+                ],
+                1,
+            ),
+            block(
+                "L_left",
+                vec![
+                    ins(InstructionKind::Move { src: Operand::reg("tag") }, 6),
+                    ins(InstructionKind::Jmp { target: "L_join".into() }, 7),
+                ],
+                5,
+            ),
+            block(
+                "L_right",
+                vec![ins(InstructionKind::Jmp { target: "L_join".into() }, 9)],
+                8,
+            ),
+            block(
+                "L_join",
+                vec![
+                    ins(InstructionKind::Release { reg: "p".into() }, 11),
+                    ins(InstructionKind::Return { value: None }, 12),
+                ],
+                10,
+            ),
+        ],
+    );
+    source.sig.params.push(ParamSpec::new("c", PrimType::I32, CapPrefix::ByValue));
+    let report = verify(&program(vec![source]), &VerifyOptions::default())
+        .expect("consumed-vs-live ephemeral scalar must merge like sci");
+    assert!(!has_trap(&report.warnings, Trap::PhiStateConflict), "{:?}", report.warnings);
+}
+
+#[test]
 fn fallthrough_is_a_warning() {
     let source = function(
         "main",

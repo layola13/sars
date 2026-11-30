@@ -248,12 +248,27 @@ fn compute_interior_parents(function: &Function) -> HashMap<String, String> {
     parents
 }
 
-fn phi_warning(
+/// Project a register state onto the capability mask sci's Referee uses at
+/// phi joins. This mirrors `CapEntry::project_mask` / `FnState::mask_of`.
+fn phi_state_mask(state: &RegState) -> u16 {
+    use crate::mask::bit;
+    match state {
+        RegState::Undefined | RegState::Conflict => bit::UNINITIALIZED,
+        RegState::Owned { kind: RegKind::Scalar } => bit::UNTRACKED,
+        RegState::Owned { .. } => bit::ACTIVE,
+        RegState::Moved | RegState::Released => bit::CONSUMED,
+        RegState::Borrowed { .. } => bit::ACTIVE | bit::BORROW_VIEW,
+    }
+}
+
+fn phi_warning<S: RegStateBackend>(
     function: &Function,
     conflicts: Vec<(String, RegState, RegState)>,
     sink: &mut DiagSink,
     opts: &VerifyOptions,
     loc: SourceLoc,
+    left_state: &S,
+    right_state: &S,
 ) {
     if !opts.check_phi {
         return;
@@ -263,17 +278,41 @@ fn phi_warning(
     // parity. Callers pass the current block's terminator position (sci
     // reports the jmp/br line, not the target label).
     for (name, left, right) in conflicts {
+        let left_mask = phi_state_mask(&left);
+        let right_mask = phi_state_mask(&right);
+        let left_flags = left_state.flag_get(&name);
+        let right_flags = right_state.flag_get(&name);
+        // Sci's join lattice only rejects mask pairs that are incompatible
+        // under `snapshotStatesCompatible` / `mergeJoinMask`. An ephemeral
+        // scalar temporary (sci regFlagEphemeralScalar; a slaz `^tag` move of
+        // a value loaded from a state slot) carries no ownership, so a
+        // consumed-vs-live join of such a temporary is compatible too —
+        // otherwise sars reports E1015 on correct async-loop programs that
+        // sci accepts.
+        let ephemeral_temporary = (left_flags | right_flags) & reg_flag::EPHEMERAL != 0;
+        let consumed_vs_live = matches!(
+            (&left, &right),
+            (RegState::Moved | RegState::Released, RegState::Owned { .. })
+                | (RegState::Owned { .. }, RegState::Moved | RegState::Released)
+        );
+        let compatible = crate::merge::phi_join_masks_compatible(left_mask, right_mask)
+            || (ephemeral_temporary
+                && consumed_vs_live
+                && ((left_mask == crate::mask::bit::CONSUMED
+                    && (right_mask == crate::mask::bit::UNTRACKED
+                        || right_mask == crate::mask::bit::ACTIVE))
+                    || (right_mask == crate::mask::bit::CONSUMED
+                        && (left_mask == crate::mask::bit::UNTRACKED
+                            || left_mask == crate::mask::bit::ACTIVE))));
+        if compatible {
+            continue;
+        }
         // Restrict the hard error to the exact shape sci rejects in the
         // source-level fail-before: one path consumed/released a live value
         // while another path reaches the join with that value still owned.
         // Other coarse-model conflicts (e.g. a rebound parameter becoming a
         // scalar on a loop back-edge, rosetta 314) stay warnings until a
         // clean fail-before pins down sci's PATCH join semantics.
-        let consumed_vs_live = matches!(
-            (&left, &right),
-            (RegState::Moved | RegState::Released, RegState::Owned { .. })
-                | (RegState::Owned { .. }, RegState::Moved | RegState::Released)
-        );
         if !consumed_vs_live {
             let diagnostic = Diagnostic::new(
                 Trap::PhiStateConflict,
@@ -357,7 +396,15 @@ fn check_function<S: RegStateBackend>(function: &Function, program: &Program, op
                 None => state.clone(),
                 Some(previous) => {
                     let (merged, conflicts) = previous.merge(&state);
-                    phi_warning(function, conflicts, sink, opts, branch_loc.clone());
+                    phi_warning(
+                        function,
+                        conflicts,
+                        sink,
+                        opts,
+                        branch_loc.clone(),
+                        previous,
+                        &state,
+                    );
                     merged
                 }
             };
