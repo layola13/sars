@@ -1,0 +1,7 @@
+@sla__f(^s: ptr) -> ptr:
+L_ENTRY:
+    home = stack_alloc 8
+    store home+0, s as ptr
+    out = alloc 32
+    store out+0, ^s as ptr
+    return out

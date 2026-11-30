@@ -1,0 +1,9 @@
+@sla__f() -> u64:
+L_ENTRY:
+    jmp L_LOOP
+L_LOOP:
+    tmp = 0
+    got = stack_alloc 8
+    store got+0, tmp as u64
+    !tmp
+    jmp L_LOOP

@@ -1,0 +1,5 @@
+@sla__f(&sl: ptr) -> u64:
+L_ENTRY:
+    t = sl
+    sl = stack_alloc 8
+    return t

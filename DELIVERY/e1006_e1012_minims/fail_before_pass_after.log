@@ -1,0 +1,37 @@
+# E1006/E1012 minim fail-before (sars main 19ef12a release binary)
+
+===== DELIVERY/e1006_e1012_minims/e1006_escaped_param.sa : SARS (before) =====
+DELIVERY/e1006_e1012_minims/e1006_escaped_param.sa:4:5 [E1006] RegisterRedefinition: register 'sl' is already live
+  hint: release or move the old value before defining it again
+rc=1
+===== DELIVERY/e1006_e1012_minims/e1006_escaped_param.sa : SCI (reference) =====
+check ok: instructions=5 compile_tokens=11 verdict_cache=miss
+rc=0
+
+===== DELIVERY/e1006_e1012_minims/e1006_loop_stack_alloc.sa : SARS (before) =====
+DELIVERY/e1006_e1012_minims/e1006_loop_stack_alloc.sa:6:5 [E1006] RegisterRedefinition: register 'got' is already live
+  hint: release or move the old value before defining it again
+rc=1
+===== DELIVERY/e1006_e1012_minims/e1006_loop_stack_alloc.sa : SCI (reference) =====
+check ok: instructions=9 compile_tokens=19 verdict_cache=miss
+rc=0
+
+===== DELIVERY/e1006_e1012_minims/e1012_store_move.sa : SARS (before) =====
+DELIVERY/e1006_e1012_minims/e1012_store_move.sa:7:5 [E1012] MemoryLeak: allocation 's' is still live at function exit
+  hint: add '!s' before return
+rc=1
+===== DELIVERY/e1006_e1012_minims/e1012_store_move.sa : SCI (reference) =====
+check ok: instructions=7 compile_tokens=15 verdict_cache=miss
+rc=0
+
+
+# PASS-AFTER (this fix line)
+===== DELIVERY/e1006_e1012_minims/e1006_escaped_param.sa : SARS (after) =====
+OK: 1 functions, 3 instructions, gas used 6
+rc=0
+===== DELIVERY/e1006_e1012_minims/e1006_loop_stack_alloc.sa : SARS (after) =====
+OK: 1 functions, 6 instructions, gas used 10
+rc=0
+===== DELIVERY/e1006_e1012_minims/e1012_store_move.sa : SARS (after) =====
+OK: 1 functions, 5 instructions, gas used 10
+rc=0

@@ -1,0 +1,34 @@
+========================================================================
+sars HEAD 3b0ff17f — dual-track check census recheck
+========================================================================
+1) CENSUS 968 names (sars default vs --legacy-state)
+   name-set: baseline=968 new=968 identical=True
+   baseline classes: {('pass', 'pass'): 926, ('reject', 'reject'): 42}
+   new classes     : {('pass', 'pass'): 926, ('reject', 'reject'): 42}
+   PASS/REJECT name flips: 0
+   raw-output diffs (any field): 0
+
+2) ICMP carrier test_unit_reg1_icmp.sa (SA_STD=/tmp/opencode/sci)
+   BEFORE(19ef12a): rc=1 E1006=12 E1012=2 codes={'E1006': 12, 'E1012': 2} sha=ab2060cb44b11a79
+   AFTER(3b0ff17f): rc=0 E1006=0 E1012=0 codes={} sha=bb5ee0b728d1e77c
+   E1006/E1012 cleared under new head: True
+   AFTER full output: 'OK: 77 functions, 9956 instructions, gas used 12805'
+
+3) NI carrier test_unit_decl_ni_helpers.sa — E2001 name list (line numbers)
+   BEFORE(19ef12a): rc=1 E2001_count=5109 codes={'E2001': 5109} sha=ea2139f659c35d0b
+   AFTER(3b0ff17f): rc=1 E2001_count=5109 codes={'E2001': 5109} sha=ea2139f659c35d0b
+   baseline artifact /tmp/e2001_lines.txt count=5109
+   before-list == after-list : True
+   before-list == saved-base : True
+   after-list  == saved-base : True
+   ni output byte-identical before/after: True
+   E2001 class = (b) out-of-surface hand-written @const in function body; no add/drop
+
+4) Carrier dual-track (default vs --legacy-state) on AFTER binary
+   ICMP: default rc=0 codes={} | legacy rc=0 codes={} | identical=True
+   NI: default rc=1 codes={'E2001': 5109} | legacy rc=1 codes={'E2001': 5109} | identical=True
+
+5) 3 regression minims (fail-before / pass-after)
+   e1006_escaped_param.sa: AFTER rc=0 out=OK: 1 functions, 3 instructions, gas used 6
+   e1006_loop_stack_alloc.sa: AFTER rc=0 out=OK: 1 functions, 6 instructions, gas used 10
+   e1012_store_move.sa: AFTER rc=0 out=OK: 1 functions, 5 instructions, gas used 10
