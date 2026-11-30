@@ -1,0 +1,19 @@
+@main() -> i32:
+L_ENTRY:
+    vec = alloc 16
+    store vec+0, 3.5 as u64
+    store vec+8, -2.25 as u64
+    first = load vec+0 as f64
+    second = load vec+8 as f64
+    ok_first = fcmp_eq first, 3.5
+    ok_second = fcmp_eq second, -2.25
+    ok = and ok_first, ok_second
+    !vec
+    !first
+    !second
+    br ok -> L_OK, L_BAD
+L_OK:
+    return 0
+L_BAD:
+    panic(3)
+    return 3

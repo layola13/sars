@@ -36,6 +36,30 @@ impl Value {
         }
     }
 
+    pub(crate) fn storage_bits_u64(&self) -> u64 {
+        match self {
+            Self::Float(v) => v.to_bits(),
+            Self::Int(v) => *v as u64,
+            Self::Ptr(v) => *v,
+            Self::Bytes(b) => {
+                let mut raw = 0u64;
+                for (i, x) in b.iter().take(8).enumerate() {
+                    raw |= (*x as u64) << (8 * i);
+                }
+                raw
+            }
+            Self::Void => 0,
+        }
+    }
+
+    pub(crate) fn as_f64_bits(&self) -> Option<f64> {
+        match self {
+            Self::Float(v) => Some(*v),
+            Self::Int(_) | Self::Ptr(_) => Some(f64::from_bits(self.storage_bits_u64())),
+            Self::Bytes(_) | Self::Void => None,
+        }
+    }
+
     pub fn as_u64(&self) -> Option<u64> {
         match self {
             Self::Int(v) => u64::try_from(*v).ok(),
@@ -332,6 +356,23 @@ mod tests {
         assert_eq!(Value::Void.as_i64(), None);
         assert!(!Value::Int(0).is_truthy());
         assert!(Value::Bytes(vec![1]).is_truthy());
+    }
+
+    #[test]
+    fn storage_helpers_preserve_f64_bits() {
+        for v in [0.0f64, -0.0, 3.5, f64::from_bits(0x7FF8_0000_0000_1234)] {
+            let bits = v.to_bits();
+            assert_eq!(Value::Float(v).storage_bits_u64(), bits);
+            assert_eq!(
+                Value::Int(bits as i128).as_f64_bits().unwrap().to_bits(),
+                bits
+            );
+            assert_eq!(
+                Value::Ptr(bits).as_f64_bits().unwrap().to_bits(),
+                bits
+            );
+        }
+        assert_eq!(Value::Float(1.5).as_f64(), Some(1.5));
     }
 
     #[test]

@@ -141,12 +141,15 @@ impl Memory {
                 self.write(ptr, &raw)
             }
             PrimType::F64 => {
-                let raw = value.as_f64().unwrap_or(0.0).to_le_bytes();
+                let raw = value.as_f64_bits().unwrap_or(0.0).to_le_bytes();
                 self.write(ptr, &raw)
             }
             PrimType::Ptr | PrimType::BlobHandle => {
-                let raw = value.as_u64().unwrap_or(0).to_le_bytes();
-                self.write(ptr, &raw)
+                let raw = match value {
+                    Value::Float(_) => value.storage_bits_u64(),
+                    _ => value.as_u64().unwrap_or(0),
+                };
+                self.write(ptr, &raw.to_le_bytes())
             }
             PrimType::V128 => match value {
                 Value::Bytes(b) => {
@@ -156,12 +159,21 @@ impl Memory {
                     }
                     self.write(ptr, &raw)
                 }
-                _ => self.write(ptr, &(value.to_i128() as u128).to_le_bytes()[..16]),
+                _ => {
+                    let raw: u128 = match value {
+                        Value::Float(_) => value.storage_bits_u64() as u128,
+                        _ => value.to_i128() as u128,
+                    };
+                    self.write(ptr, &raw.to_le_bytes())
+                }
             },
             _ => {
                 let width = ty.bytes() as usize;
-                let raw = (value.to_i128() as u128).to_le_bytes();
-                self.write(ptr, &raw[..width])
+                let raw: u128 = match value {
+                    Value::Float(_) => value.storage_bits_u64() as u128,
+                    _ => value.to_i128() as u128,
+                };
+                self.write(ptr, &raw.to_le_bytes()[..width])
             }
         }
     }
@@ -192,6 +204,48 @@ mod tests {
         assert_eq!(m.load(p, PrimType::F64).unwrap(), Value::Float(2.5));
         m.store(p, PrimType::Ptr, &Value::Ptr(777)).unwrap();
         assert_eq!(m.load(p, PrimType::Ptr).unwrap(), Value::Ptr(777));
+    }
+
+    #[test]
+    fn f64_bits_survive_integer_width_store() {
+        let values = [
+            3.5f64,
+            -2.25,
+            -0.0,
+            f64::from_bits(0x7FF8_0000_0000_1234),
+        ];
+        let mut m = Memory::new(1024);
+        let p = m.alloc(16, 8).unwrap();
+        for v in values {
+            m.store(p, PrimType::U64, &Value::Float(v)).unwrap();
+            assert_eq!(
+                m.load(p, PrimType::U64).unwrap(),
+                Value::Int(v.to_bits() as i128)
+            );
+            match m.load(p, PrimType::F64).unwrap() {
+                Value::Float(back) => assert_eq!(back.to_bits(), v.to_bits()),
+                other => panic!("expected Float, got {other:?}"),
+            }
+            m.store(p, PrimType::Ptr, &Value::Float(v)).unwrap();
+            assert_eq!(
+                m.load(p, PrimType::Ptr).unwrap(),
+                Value::Ptr(v.to_bits())
+            );
+        }
+    }
+
+    #[test]
+    fn f64_bits_survive_u64_register_roundtrip() {
+        let mut m = Memory::new(1024);
+        let p = m.alloc(16, 8).unwrap();
+        let v = -0.0f64;
+        m.store(p, PrimType::U64, &Value::Float(v)).unwrap();
+        let raw = m.load(p, PrimType::U64).unwrap();
+        m.store(p + 8, PrimType::F64, &raw).unwrap();
+        match m.load(p + 8, PrimType::F64).unwrap() {
+            Value::Float(back) => assert_eq!(back.to_bits(), v.to_bits()),
+            other => panic!("expected Float, got {other:?}"),
+        }
     }
 
     #[test]
