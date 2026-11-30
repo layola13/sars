@@ -1,0 +1,26 @@
+========================================================================
+sars db58550 vs 3b0ff17f - 968-name dual-track census DIFF (diff only)
+========================================================================
+BASE (3b0ff17f name set): /tmp/sars_check_dual_new.json  [968 names] {('pass', 'pass'): 926, ('reject', 'reject'): 42}
+NEW  (db58550)          : /tmp/sars_check_dual_db58550.json  [968 names] {('pass', 'pass'): 926, ('reject', 'reject'): 42}
+
+--- SUMMARY (all diff counts; 0 => no difference) ---
+names dropped (in 3b0ff17f, absent in db58550): 0
+names added   (in db58550, absent in 3b0ff17f): 0
+new-red  names (pass->reject, per track): 0
+disappeared names (reject->pass, per track): 0
+raw-output changed fields (per track): 0
+
+--- 新红 / NEW RED (baseline PASS -> db58550 REJECT), name by name ---
+  (none)
+
+--- 消失 / DISAPPEARED (baseline REJECT -> db58550 PASS), name by name ---
+  (none)
+
+--- NAME SET: dropped / added, name by name ---
+  (none - identical 968-name sets)
+
+--- RAW OUTPUT CHANGES, name by name (sha12 before -> after) ---
+  (none - byte-identical raw outputs for all 968 names x 2 tracks)
+
+(end of diff - full name set intentionally omitted)
