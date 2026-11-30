@@ -921,3 +921,83 @@ fn transfer_own_truth_table_covers_sci_trap_masks() {
     assert!(row.legal);
     assert_eq!(row.new_mask, 0x401);
 }
+
+#[test]
+fn escaped_borrow_param_can_be_redefined_after_copy() {
+    let mut f = function(
+        "f",
+        vec![block(
+            "L_ENTRY",
+            vec![
+                ins(InstructionKind::Assign { src: Operand::reg("sl") }, 2).with_dest("t"),
+                ins(InstructionKind::StackAlloc { size: Operand::Int(8) }, 3).with_dest("sl"),
+                ins(InstructionKind::Return { value: Some(Operand::reg("t")) }, 4),
+            ],
+            1,
+        )],
+    );
+    f.sig.params.push(ParamSpec::new("sl", PrimType::Ptr, CapPrefix::Borrow));
+    verify(&program(vec![f]), &VerifyOptions::default()).expect("escaped borrow param redefinition is legal");
+}
+
+#[test]
+fn loop_carried_stack_alloc_can_be_redefined() {
+    let f = function(
+        "f",
+        vec![
+            block("L_ENTRY", vec![ins(InstructionKind::Jmp { target: "L_LOOP".into() }, 2)], 1),
+            block(
+                "L_LOOP",
+                vec![
+                    ins(InstructionKind::Assign { src: Operand::Int(0) }, 3).with_dest("tmp"),
+                    ins(InstructionKind::StackAlloc { size: Operand::Int(8) }, 4).with_dest("got"),
+                    ins(
+                        InstructionKind::Store {
+                            addr: sa_ir::Address::new(Operand::reg("got"), 0),
+                            value: Operand::reg("tmp"),
+                        },
+                        5,
+                    ),
+                    ins(InstructionKind::Release { reg: "tmp".into() }, 6),
+                    ins(InstructionKind::Jmp { target: "L_LOOP".into() }, 7),
+                ],
+                3,
+            ),
+        ],
+    );
+    verify(&program(vec![f]), &VerifyOptions::default()).expect("loop-carried stack alloc redefinition is legal");
+}
+
+#[test]
+fn store_value_caret_move_is_consumed_at_exit() {
+    let mut f = function(
+        "f",
+        vec![block(
+            "L_ENTRY",
+            vec![
+                ins(InstructionKind::StackAlloc { size: Operand::Int(8) }, 2).with_dest("home"),
+                Instruction::new(
+                    InstructionKind::Store {
+                        addr: sa_ir::Address::new(Operand::reg("home"), 0),
+                        value: Operand::reg("s"),
+                    },
+                    loc(3),
+                    "store home+0, s as ptr",
+                ),
+                ins(InstructionKind::Alloc { size: Operand::Int(32) }, 4).with_dest("out"),
+                Instruction::new(
+                    InstructionKind::Store {
+                        addr: sa_ir::Address::new(Operand::reg("out"), 0),
+                        value: Operand::reg("s"),
+                    },
+                    loc(5),
+                    "store out+0, ^s as ptr",
+                ),
+                ins(InstructionKind::Return { value: Some(Operand::reg("out")) }, 6),
+            ],
+            1,
+        )],
+    );
+    f.sig.params.push(ParamSpec::new("s", PrimType::Ptr, CapPrefix::Move));
+    verify(&program(vec![f]), &VerifyOptions::default()).expect("^s in store value position consumes s");
+}

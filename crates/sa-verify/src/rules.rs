@@ -55,6 +55,9 @@ fn check_redefine<S: RegStateBackend>(ctx: &mut RuleCtx, state: &S, reg: &str, l
     if state.escaped_contains(reg) {
         return;
     }
+    if state.borrow_params_contains(reg) && state.is_consumed_in_function(reg) {
+        return;
+    }
     match state.state_of(reg) {
         RegState::Owned { kind: RegKind::Scalar } => return,
         RegState::Owned { .. } => ctx.report(

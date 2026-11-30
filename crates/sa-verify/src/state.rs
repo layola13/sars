@@ -239,10 +239,18 @@ pub(crate) fn merge_reg(a: &RegState, b: &RegState) -> RegState {
         return a.clone();
     }
     if *a == RegState::Undefined {
-        return b.clone();
+        return if matches!(b, RegState::Owned { kind: RegKind::StackAlloc }) {
+            RegState::Undefined
+        } else {
+            b.clone()
+        };
     }
     if *b == RegState::Undefined {
-        return a.clone();
+        return if matches!(a, RegState::Owned { kind: RegKind::StackAlloc }) {
+            RegState::Undefined
+        } else {
+            a.clone()
+        };
     }
     if let (
         RegState::Borrowed { shared: sa, mutable: ma },

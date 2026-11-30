@@ -156,7 +156,28 @@ fn seed_consumed_in_function<S: RegStateBackend>(function: &Function, state: &mu
                 }
                 _ => {}
             }
+            mark_caret_consumed(state, &ins.raw);
         }
+    }
+}
+
+fn mark_caret_consumed<S: RegStateBackend>(state: &mut S, raw: &str) {
+    let bytes = raw.as_bytes();
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] != b'^' {
+            i += 1;
+            continue;
+        }
+        let start = i + 1;
+        let mut end = start;
+        while end < bytes.len() && (bytes[end].is_ascii_alphanumeric() || bytes[end] == b'_') {
+            end += 1;
+        }
+        if end > start {
+            state.consumed_mark(&raw[start..end]);
+        }
+        i = start;
     }
 }
 
